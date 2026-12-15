@@ -147,6 +147,8 @@ export interface ConcoursInput {
   /** Numéro (défaut) ou lettre peinte au sol — voir `libelleTerrain`. */
   libelleTerrains?: ModeLibelleTerrain;
   miseParJoueur?: number;
+  /** Au-delà, les pré-inscriptions en ligne passent en liste d'attente (#196). */
+  maxEquipes?: number;
   /** @deprecated conservé pour les concours déjà enregistrés. */
   miseParEquipe?: number;
   planTerrains?: boolean;
@@ -368,7 +370,8 @@ export async function addTeam(
   concoursId: string,
   players: Player[],
   club?: string,
-): Promise<void> {
+): Promise<string> {
+  const id = crypto.randomUUID();
   // Lecture des dossards pris et écriture dans une même transaction : deux
   // inscriptions simultanées (lecteur de licences, deux onglets) prendraient
   // sinon le même dossard.
@@ -380,7 +383,7 @@ export async function addTeam(
       concours?.decalageEquipe,
     );
     const team: Team = {
-      id: crypto.randomUUID(),
+      id,
       concoursId,
       number,
       players,
@@ -390,6 +393,7 @@ export async function addTeam(
     };
     await putEntity('team', team);
   });
+  return id;
 }
 
 /**

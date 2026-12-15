@@ -115,6 +115,21 @@ export const FAQ: FaqEntry[] = [
     note: 'Gain de temps à l\'accueil : les équipes arrivent déjà saisies, vous n\'avez qu\'à valider.',
   },
   {
+    id: 'liste-attente',
+    category: 'Démarrer',
+    question: 'Concours complet : comment marche la liste d\'attente ?',
+    keywords: ['liste d attente', 'attente', 'complet', 'maximum', 'limite', 'places', 'desistement', 'rang'],
+    intro: 'Quand le concours a un nombre maximal d\'équipes, les pré-inscriptions en trop attendent leur tour :',
+    steps: [
+      'Dans Paramètres, renseignez « Nombre maximal d\'équipes ». Au-delà, les nouvelles pré-inscriptions passent en liste d\'attente, avec leur rang.',
+      'L\'équipe voit son rang sur le lien public et peut demander à être prévenue sur son téléphone.',
+      'Une place se libère (équipe supprimée ou forfait, pré-inscription refusée, plafond relevé) : la première équipe en attente monte dans les pré-inscriptions à valider, et elle est prévenue.',
+      'Onglet « Équipes », panneau « Pré-inscriptions en ligne » : « Faire monter » fait passer une équipe en attente à la main, même si le concours est complet.',
+      'Au tirage, la liste d\'attente est close : les équipes restantes en sont informées.',
+    ],
+    note: 'Les équipes saisies directement à la table de marque comptent aussi dans le nombre d\'équipes.',
+  },
+  {
     id: 'journee-categories',
     category: 'Démarrer',
     question: 'Plusieurs concours le même jour / catégories',

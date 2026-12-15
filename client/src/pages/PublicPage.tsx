@@ -5,7 +5,12 @@ import type { Concours, Match, PhotoConcours, Poule, Team } from '@shared';
 import { TAILLE_FORMATION, libelleTerrain, EMPLACEMENTS_PHOTO, photoEntete, evolutionEnTexte, photosPubliables, pouleOutcome, classementRondes, rondesTirees, winnerOf } from '@shared';
 import { formateurTerrain } from '../lib/terrain';
 import { matchLabel, pendingMatchesForTeam, sideName, teamSideInMatch } from '../lib/matchLabel';
-import { followedTeams, pushSupported, subscribeForTeams } from '../lib/push';
+import {
+  followedTeams,
+  pushSupported,
+  subscribeForRegistration,
+  subscribeForTeams,
+} from '../lib/push';
 import { BracketView } from './tabs/BracketTab';
 import { SideLabel } from './tabs/RondesTab';
 import { StandingsTable } from '../components/StandingsTable';
@@ -171,6 +176,8 @@ export function PublicPage() {
         </div>
       )}
 
+      {token && <MesPreInscriptions token={token} />}
+
       {concours.status === 'inscriptions' && token && (
         <RegisterCard concours={concours} token={token} />
       )}
@@ -235,13 +242,184 @@ export function PublicPage() {
 /* Pré-inscription en ligne                                            */
 /* ------------------------------------------------------------------ */
 
+/** Pré-inscription envoyée depuis ce téléphone, suivie sur la page publique. */
+interface PreInscriptionSuivie {
+  id: string;
+  nom: string;
+  /** Notifications demandées pour cette pré-inscription. */
+  notif?: boolean;
+}
+
+const cleSuivi = (token: string) => `petanque.preinscriptions.${token}`;
+
+function preInscriptionsSuivies(token: string): PreInscriptionSuivie[] {
+  try {
+    const raw = localStorage.getItem(cleSuivi(token));
+    return raw ? (JSON.parse(raw) as PreInscriptionSuivie[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function enregistrerSuivi(token: string, liste: PreInscriptionSuivie[]): void {
+  try {
+    localStorage.setItem(cleSuivi(token), JSON.stringify(liste));
+    window.dispatchEvent(new Event('petanque-preinscriptions'));
+  } catch {
+    // stockage indisponible (navigation privée) : pas de suivi
+  }
+}
+
+function suivrePreInscription(token: string, p: PreInscriptionSuivie): void {
+  enregistrerSuivi(token, [...preInscriptionsSuivies(token).filter((x) => x.id !== p.id), p]);
+}
+
+interface EtatSuivi {
+  etat: 'a_valider' | 'liste_attente' | 'validee' | 'close';
+  rang?: number;
+}
+
+/**
+ * Où en sont les pré-inscriptions envoyées depuis ce téléphone (#196) : à
+ * valider, en liste d'attente avec leur rang, validées, ou liste close au
+ * tirage.
+ */
+function MesPreInscriptions({ token }: { token: string }) {
+  const [suivies, setSuivies] = useState<PreInscriptionSuivie[]>(() =>
+    preInscriptionsSuivies(token),
+  );
+  const [etats, setEtats] = useState<Record<string, EtatSuivi>>({});
+
+  const refresh = useCallback(async () => {
+    const liste = preInscriptionsSuivies(token);
+    setSuivies(liste);
+    const suivantes: Record<string, EtatSuivi> = {};
+    const disparues: string[] = [];
+    for (const p of liste) {
+      try {
+        const res = await fetch(`/api/public/${token}/registrations/${p.id}`);
+        if (res.status === 404) disparues.push(p.id);
+        else if (res.ok) suivantes[p.id] = (await res.json()) as EtatSuivi;
+      } catch {
+        // hors ligne : on réessaiera
+      }
+    }
+    // Refusée par l'organisateur ou retirée de la liste : plus rien à suivre.
+    if (disparues.length > 0) {
+      enregistrerSuivi(token, liste.filter((p) => !disparues.includes(p.id)));
+    }
+    setEtats(suivantes);
+  }, [token]);
+
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 30_000);
+    const onChange = () => void refresh();
+    window.addEventListener('petanque-preinscriptions', onChange);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('petanque-preinscriptions', onChange);
+    };
+  }, [refresh]);
+
+  const visibles = suivies.flatMap((p) => {
+    const e = etats[p.id];
+    return e ? [{ p, e }] : [];
+  });
+  if (visibles.length === 0) return null;
+
+  return (
+    <section className="result-section declare-card">
+      <h2>
+        <Hourglass className="ic" aria-hidden /> Mes pré-inscriptions
+      </h2>
+      <ul className="mes-preinscriptions">
+        {visibles.map(({ p, e }) => {
+          return (
+            <li key={p.id}>
+              <strong>{p.nom}</strong>
+              {e.etat === 'a_valider' && (
+                <span className="hint"> — en attente de validation par l'organisateur.</span>
+              )}
+              {e.etat === 'validee' && (
+                <span className="notify-on"> — inscription validée.</span>
+              )}
+              {e.etat === 'close' && (
+                <span className="hint">
+                  {' '}
+                  — liste d'attente close : le tirage a eu lieu sans qu'une place se libère.
+                </span>
+              )}
+              {e.etat === 'liste_attente' && (
+                <>
+                  <span>
+                    {' '}
+                    — concours complet, <strong>liste d'attente n°{e.rang}</strong>.
+                  </span>
+                  <NotifyWaitlistButton
+                    token={token}
+                    suivie={p}
+                    onDone={() => suivrePreInscription(token, { ...p, notif: true })}
+                  />
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function NotifyWaitlistButton({
+  token,
+  suivie,
+  onDone,
+}: {
+  token: string;
+  suivie: PreInscriptionSuivie;
+  onDone: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  if (suivie.notif) {
+    return (
+      <p className="notify-on">
+        <Bell className="ic" aria-hidden /> Vous serez prévenu·e si une place se libère.
+      </p>
+    );
+  }
+  if (!pushSupported()) return null;
+
+  return (
+    <div className="notify-box">
+      <button
+        className="btn btn-primary btn-sm"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setMsg(null);
+          const res = await subscribeForRegistration(token, suivie.id);
+          setBusy(false);
+          if (res.ok) onDone();
+          else setMsg(res.reason);
+        }}
+      >
+        <Bell className="ic" aria-hidden /> Être prévenu·e si une place se libère
+      </button>
+      {msg && <p className="hint">{msg}</p>}
+    </div>
+  );
+}
+
 function RegisterCard({ concours, token }: { concours: Concours; token: string }) {
   const individual = isIndividualMode(concours.mode);
   const nbPlayers = individual ? 1 : TAILLE_FORMATION[concours.format];
   const [names, setNames] = useState<string[]>(Array(nbPlayers).fill(''));
   const [licences, setLicences] = useState<string[]>(Array(nbPlayers).fill(''));
   const [club, setClub] = useState('');
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<{ etat: string; rang?: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -263,7 +441,11 @@ function RegisterCard({ concours, token }: { concours: Concours; token: string }
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
         throw new Error(body?.error ?? `Erreur ${res.status}`);
       }
-      setDone(true);
+      const body = (await res.json()) as { id?: string; etat?: string; rang?: number };
+      if (body.id) {
+        suivrePreInscription(token, { id: body.id, nom: players.map((p) => p.name).join(' – ') });
+      }
+      setDone({ etat: body.etat ?? 'a_valider', rang: body.rang });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Envoi impossible');
     } finally {
@@ -275,13 +457,22 @@ function RegisterCard({ concours, token }: { concours: Concours; token: string }
     return (
       <section className="result-section declare-card">
         <h2><CircleCheck className="ic" aria-hidden /> Pré-inscription envoyée</h2>
-        <p className="hint">
-          Votre demande est en attente de validation par l'organisateur. Merci !
-        </p>
+        {done.etat === 'liste_attente' ? (
+          <p className="hint">
+            Le concours est complet : votre {individual ? 'inscription' : 'équipe'} est{' '}
+            <strong>en liste d'attente{done.rang ? `, n°${done.rang}` : ''}</strong>. Votre rang
+            s'affiche en haut de cette page ; vous pouvez demander à être prévenu·e si une place
+            se libère.
+          </p>
+        ) : (
+          <p className="hint">
+            Votre demande est en attente de validation par l'organisateur. Merci !
+          </p>
+        )}
         <button
           className="btn btn-ghost btn-sm"
           onClick={() => {
-            setDone(false);
+            setDone(null);
             setNames(Array(nbPlayers).fill(''));
             setLicences(Array(nbPlayers).fill(''));
             setClub('');

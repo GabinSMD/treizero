@@ -3758,6 +3758,27 @@ button.team-number-fiche:focus-visible {
   gap: 0.35rem;
 }
 
+/* Liste d'attente (#196) */
+.registrations-panel h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0.2rem;
+}
+
+.reg-rang {
+  min-width: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--alerte-texte);
+}
+
+.reg-rang::before {
+  content: 'n°';
+  font-weight: 400;
+  font-size: 0.8em;
+}
+
 /* ---------------------------- Têtes de série --------------------------- */
 
 .seed-picker {
@@ -7042,4 +7063,13 @@ h2 {
   margin-top: 2.5rem;
   padding-bottom: 3rem;
   font-size: 0.85rem;
+}
+
+/* Suivi des pré-inscriptions sur le lien public (#196) */
+.mes-preinscriptions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
 }

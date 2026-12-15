@@ -27,11 +27,11 @@ export type PushResult =
   | { ok: true; count: number }
   | { ok: false; reason: string };
 
-/** Demande l'autorisation, s'abonne au push et enregistre les dossards suivis. */
-export async function subscribeForTeams(
-  token: string,
-  teamNumbers: number[],
-): Promise<PushResult> {
+/**
+ * Demande l'autorisation, s'abonne au push et envoie l'abonnement au serveur
+ * (`path`, avec `extra` dans le corps).
+ */
+async function sabonner(path: string, extra: Record<string, unknown>): Promise<PushResult> {
   if (!pushSupported()) {
     return { ok: false, reason: 'Votre navigateur ne gère pas les notifications.' };
   }
@@ -50,22 +50,39 @@ export async function subscribeForTeams(
         applicationServerKey: urlBase64ToUint8Array(key),
       }));
 
-    const res = await fetch(`/api/public/${token}/subscribe`, {
+    const res = await fetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON(), teamNumbers }),
+      body: JSON.stringify({ subscription: sub.toJSON(), ...extra }),
     });
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
       return { ok: false, reason: body?.error ?? `Erreur ${res.status}` };
     }
-    const body = (await res.json()) as { count: number };
-    // Mémorise localement les dossards suivis (affichage de l'état).
-    localStorage.setItem(`petanque.follow.${token}`, JSON.stringify(teamNumbers));
-    return { ok: true, count: body.count };
+    const body = (await res.json()) as { count?: number };
+    return { ok: true, count: body.count ?? 1 };
   } catch (err) {
     return { ok: false, reason: err instanceof Error ? err.message : 'Abonnement impossible' };
   }
+}
+
+/** Demande l'autorisation, s'abonne au push et enregistre les dossards suivis. */
+export async function subscribeForTeams(
+  token: string,
+  teamNumbers: number[],
+): Promise<PushResult> {
+  const res = await sabonner(`/api/public/${token}/subscribe`, { teamNumbers });
+  // Mémorise localement les dossards suivis (affichage de l'état).
+  if (res.ok) localStorage.setItem(`petanque.follow.${token}`, JSON.stringify(teamNumbers));
+  return res;
+}
+
+/**
+ * Une équipe en liste d'attente demande à être prévenue quand une place se
+ * libère, ou quand la liste est close au tirage (#196).
+ */
+export function subscribeForRegistration(token: string, registrationId: string): Promise<PushResult> {
+  return sabonner(`/api/public/${token}/registrations/${registrationId}/subscribe`, {});
 }
 
 export function followedTeams(token: string): number[] {

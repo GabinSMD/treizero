@@ -3,6 +3,11 @@ import type { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { AuthContext } from './index.js';
 import type { DeclarationRow, EntityRow, RegistrationRow, ShareRow } from './db.js';
+import {
+  etatNouvellePreInscription,
+  rangListeAttente,
+  type ListeAttente,
+} from './listeAttente.js';
 
 /**
  * Limiteur de débit minimaliste en mémoire (par IP) — suffisant pour un
@@ -35,6 +40,7 @@ export function registerPublicRoutes(
   app: FastifyInstance,
   db: DatabaseSync,
   authenticate: (req: FastifyRequest) => AuthContext | null,
+  listeAttente: ListeAttente,
 ): void {
   const publicLimit = rateLimiter(120, 60_000);
 
@@ -284,21 +290,42 @@ export function registerPublicRoutes(
 
   const registerLimit = rateLimiter(20, 60_000);
   const insertRegistration = db.prepare(
-    'INSERT INTO registrations (id, org_id, concours_id, players, club, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO registrations (id, org_id, concours_id, players, club, created_at, etat) VALUES (?, ?, ?, ?, ?, ?, ?)',
   );
   const selectRegistrations = db.prepare(
     'SELECT * FROM registrations WHERE org_id = ? AND concours_id = ? ORDER BY created_at',
   );
+  const selectRegistration = db.prepare('SELECT * FROM registrations WHERE id = ? AND org_id = ?');
   const deleteRegistration = db.prepare(
     'DELETE FROM registrations WHERE id = ? AND org_id = ?',
   );
+  const acceptRegistration = db.prepare(
+    "UPDATE registrations SET etat = 'validee', team_id = ? WHERE id = ? AND org_id = ?",
+  );
+  const deleteRegistrationSubs = db.prepare(
+    'DELETE FROM registration_subs WHERE registration_id = ?',
+  );
 
-  /** Une équipe se pré-inscrit depuis le lien public (avant le concours). */
+  /**
+   * Une équipe se pré-inscrit depuis le lien public (avant le concours). Si le
+   * concours est complet, elle passe en liste d'attente (#196) : la réponse
+   * donne son identifiant, pour suivre son rang, et ce rang.
+   */
   app.post('/api/public/:token/register', async (req, reply) => {
     if (!registerLimit(req.ip)) return reply.code(429).send({ error: 'Trop de requêtes' });
     const { token } = req.params as { token: string };
     const share = selectByToken.get(token) as unknown as ShareRow | undefined;
     if (!share) return reply.code(404).send({ error: 'Lien inconnu ou révoqué' });
+    const concoursRow = selectConcours.get(share.org_id, share.concours_id) as unknown as
+      | EntityRow
+      | undefined;
+    const concours = concoursRow?.data
+      ? (JSON.parse(concoursRow.data) as { status?: string })
+      : undefined;
+    if (!concours) return reply.code(404).send({ error: 'Concours supprimé' });
+    if (concours.status !== 'inscriptions') {
+      return reply.code(409).send({ error: 'Les inscriptions à ce concours sont closes' });
+    }
 
     const body = (req.body ?? {}) as { players?: unknown; club?: unknown };
     const players = Array.isArray(body.players)
@@ -315,40 +342,110 @@ export function registerPublicRoutes(
     if (players.length === 0) return reply.code(400).send({ error: 'Nom(s) requis' });
     const club = typeof body.club === 'string' ? body.club.trim().slice(0, 80) : '';
 
+    // Une place libérée entre-temps revient d'abord à la liste d'attente.
+    listeAttente.actualiser(share.org_id, share.concours_id);
+    const { occupees, maxEquipes } = listeAttente.capacite(share.org_id, share.concours_id);
+    const etat = etatNouvellePreInscription(maxEquipes, occupees);
+    const id = randomUUID();
     insertRegistration.run(
-      randomUUID(),
+      id,
       share.org_id,
       share.concours_id,
       JSON.stringify(players),
       club || null,
       new Date().toISOString(),
+      etat,
     );
-    return { ok: true };
+    const rang =
+      etat === 'liste_attente'
+        ? rangListeAttente(listeAttente.preInscriptions(share.org_id, share.concours_id), id)
+        : undefined;
+    return { ok: true, id, etat, rang };
   });
 
-  /** Pré-inscriptions en attente (table de marque). */
+  /** Où en est une pré-inscription (lien public) : état et rang en liste d'attente. */
+  app.get('/api/public/:token/registrations/:id', async (req, reply) => {
+    if (!publicLimit(req.ip)) return reply.code(429).send({ error: 'Trop de requêtes' });
+    const { token, id } = req.params as { token: string; id: string };
+    const share = selectByToken.get(token) as unknown as ShareRow | undefined;
+    if (!share) return reply.code(404).send({ error: 'Lien inconnu ou révoqué' });
+    const row = selectRegistration.get(id, share.org_id) as unknown as
+      | RegistrationRow
+      | undefined;
+    if (!row || row.concours_id !== share.concours_id) {
+      return reply.code(404).send({ error: 'Pré-inscription introuvable' });
+    }
+    listeAttente.actualiser(share.org_id, share.concours_id);
+    const pre = listeAttente.preInscriptions(share.org_id, share.concours_id);
+    const etat = pre.find((p) => p.id === id)?.etat ?? row.etat;
+    return { etat, rang: rangListeAttente(pre, id) };
+  });
+
+  /** Pré-inscriptions à valider et liste d'attente (table de marque). */
   app.get('/api/registrations', async (req, reply) => {
     const auth = authenticate(req);
     if (!auth) return reply.code(401).send({ error: 'Non authentifié' });
     const { concoursId } = req.query as { concoursId?: string };
     if (!concoursId) return reply.code(400).send({ error: 'concoursId requis' });
+    listeAttente.actualiser(auth.orgId, concoursId);
     const rows = selectRegistrations.all(auth.orgId, concoursId) as unknown as RegistrationRow[];
+    const pre = rows.map((r) => ({ id: r.id, etat: r.etat, creeLe: r.created_at }));
+    const { occupees, maxEquipes } = listeAttente.capacite(auth.orgId, concoursId);
     return {
-      registrations: rows.map((r) => ({
-        id: r.id,
-        players: JSON.parse(r.players),
-        club: r.club ?? undefined,
-        createdAt: r.created_at,
-      })),
+      maxEquipes: maxEquipes ?? null,
+      occupees,
+      registrations: rows
+        .filter((r) => r.etat === 'a_valider' || r.etat === 'liste_attente')
+        .map((r) => ({
+          id: r.id,
+          players: JSON.parse(r.players),
+          club: r.club ?? undefined,
+          createdAt: r.created_at,
+          etat: r.etat,
+          rang: rangListeAttente(pre, r.id),
+        })),
     };
   });
 
-  /** La table de marque valide ou refuse une pré-inscription. */
+  /**
+   * La table de marque a validé une pré-inscription : l'équipe `teamId` est
+   * créée sur la tablette. La ligne est gardée jusqu'à ce que l'équipe arrive
+   * au serveur, pour que la place ne paraisse pas libre entre-temps.
+   */
+  app.post('/api/registrations/:id/accept', async (req, reply) => {
+    const auth = authenticate(req);
+    if (!auth) return reply.code(401).send({ error: 'Non authentifié' });
+    const { id } = req.params as { id: string };
+    const body = (req.body ?? {}) as { teamId?: unknown };
+    const teamId = typeof body.teamId === 'string' ? body.teamId : '';
+    if (!teamId || teamId.length > 64) return reply.code(400).send({ error: 'teamId invalide' });
+    const row = selectRegistration.get(id, auth.orgId) as unknown as RegistrationRow | undefined;
+    if (!row) return reply.code(404).send({ error: 'Pré-inscription introuvable' });
+    acceptRegistration.run(teamId, id, auth.orgId);
+    deleteRegistrationSubs.run(id);
+    return { ok: true };
+  });
+
+  /** La table de marque fait monter à la main une équipe de la liste d'attente. */
+  app.post('/api/registrations/:id/promote', async (req, reply) => {
+    const auth = authenticate(req);
+    if (!auth) return reply.code(401).send({ error: 'Non authentifié' });
+    const { id } = req.params as { id: string };
+    if (!listeAttente.promouvoir(auth.orgId, id)) {
+      return reply.code(409).send({ error: 'Cette équipe n\'est pas en liste d\'attente' });
+    }
+    return { ok: true };
+  });
+
+  /** La table de marque refuse une pré-inscription : la place revient à la liste d'attente. */
   app.delete('/api/registrations/:id', async (req, reply) => {
     const auth = authenticate(req);
     if (!auth) return reply.code(401).send({ error: 'Non authentifié' });
     const { id } = req.params as { id: string };
+    const row = selectRegistration.get(id, auth.orgId) as unknown as RegistrationRow | undefined;
     deleteRegistration.run(id, auth.orgId);
+    deleteRegistrationSubs.run(id);
+    if (row) listeAttente.actualiser(auth.orgId, row.concours_id);
     return { ok: true };
   });
 }

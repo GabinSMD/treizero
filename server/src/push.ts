@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import webpush from 'web-push';
 import type { AuthContext } from './index.js';
-import type { PushSubRow, ShareRow } from './db.js';
+import type { PushSubRow, RegistrationRow, RegistrationSubRow, ShareRow } from './db.js';
+import type { NotifierPreInscription } from './listeAttente.js';
 import { rateLimiter } from './public.js';
 
 /** Charge (ou génère et conserve) les clés VAPID pour le Web Push. */
@@ -46,7 +47,7 @@ export function registerPushRoutes(
   db: DatabaseSync,
   dataDir: string,
   authenticate: (req: FastifyRequest) => AuthContext | null,
-): void {
+): { notifierPreInscription: NotifierPreInscription } {
   const vapid = loadVapid(dataDir);
   webpush.setVapidDetails(
     process.env.VAPID_SUBJECT ?? 'mailto:contact@petanque-concours.local',
@@ -71,6 +72,19 @@ export function registerPushRoutes(
     'SELECT * FROM push_subs WHERE concours_id = ? AND team_number = ?',
   );
   const deleteSub = db.prepare('DELETE FROM push_subs WHERE id = ?');
+  const selectRegistration = db.prepare(
+    'SELECT * FROM registrations WHERE id = ? AND org_id = ? AND concours_id = ?',
+  );
+  const upsertRegSub = db.prepare(`
+    INSERT INTO registration_subs (registration_id, endpoint, p256dh, auth, created_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT (registration_id, endpoint) DO UPDATE SET
+      p256dh = excluded.p256dh, auth = excluded.auth, created_at = excluded.created_at
+  `);
+  const regSubs = db.prepare('SELECT * FROM registration_subs WHERE registration_id = ?');
+  const deleteRegSub = db.prepare(
+    'DELETE FROM registration_subs WHERE registration_id = ? AND endpoint = ?',
+  );
 
   /** Clé publique VAPID (nécessaire au navigateur pour s'abonner). */
   app.get('/api/vapid-public', async () => ({ key: vapid.publicKey }));
@@ -114,6 +128,47 @@ export function registerPushRoutes(
     }
     return { ok: true, count: teamNumbers.length };
   });
+
+  /**
+   * Une équipe en liste d'attente demande à être prévenue quand elle monte
+   * (ou quand la liste est close au tirage). L'identifiant de pré-inscription,
+   * reçu à l'envoi du formulaire, sert de clé.
+   */
+  app.post('/api/public/:token/registrations/:id/subscribe', async (req, reply) => {
+    if (!subscribeLimit(req.ip)) return reply.code(429).send({ error: 'Trop de requêtes' });
+    const { token, id } = req.params as { token: string; id: string };
+    const share = selectShareByToken.get(token) as unknown as ShareRow | undefined;
+    if (!share) return reply.code(404).send({ error: 'Lien inconnu ou révoqué' });
+    const reg = selectRegistration.get(id, share.org_id, share.concours_id) as unknown as
+      | RegistrationRow
+      | undefined;
+    if (!reg) return reply.code(404).send({ error: 'Pré-inscription introuvable' });
+
+    const body = (req.body ?? {}) as {
+      subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+    };
+    const sub = body.subscription;
+    if (!sub?.endpoint || sub.endpoint.length > 1000 || !sub.keys?.p256dh || !sub.keys?.auth) {
+      return reply.code(400).send({ error: 'Abonnement invalide' });
+    }
+    upsertRegSub.run(reg.id, sub.endpoint, sub.keys.p256dh, sub.keys.auth, new Date().toISOString());
+    return { ok: true };
+  });
+
+  const notifierPreInscription: NotifierPreInscription = async (registrationId, message) => {
+    const subs = regSubs.all(registrationId) as unknown as RegistrationSubRow[];
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification(
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({ ...message, tag: `attente:${registrationId}` }),
+        );
+      } catch (err) {
+        const status = (err as { statusCode?: number }).statusCode;
+        if (status === 404 || status === 410) deleteRegSub.run(registrationId, s.endpoint);
+      }
+    }
+  };
 
   /**
    * La table de marque signale des convocations. Dédupliquées par partie :
@@ -160,4 +215,5 @@ export function registerPushRoutes(
     }
     return { ok: true, sent };
   });
+  return { notifierPreInscription };
 }

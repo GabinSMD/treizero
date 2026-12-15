@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { nextSeq } from './db.js';
 import type { EntityRow } from './db.js';
 import type { AuthContext } from './index.js';
+import type { ListeAttente } from './listeAttente.js';
 
 /**
  * Types acceptés à la réplication. Copie de `ENTITY_TYPES` dans
@@ -39,10 +40,16 @@ interface IncomingChange {
  * récupère tout ce qui a changé depuis son curseur dans l'oplog de
  * son organisation. Idempotent : rejouer un push ne change rien.
  */
+function concoursIdDe(data: unknown): string | undefined {
+  const cid = (data as { concoursId?: unknown } | null | undefined)?.concoursId;
+  return typeof cid === 'string' ? cid : undefined;
+}
+
 export function registerSyncRoutes(
   app: FastifyInstance,
   db: DatabaseSync,
   authenticate: (req: FastifyRequest) => AuthContext | null,
+  listeAttente: ListeAttente,
 ): void {
   const selectEntity = db.prepare(
     'SELECT * FROM entities WHERE org_id = ? AND type = ? AND id = ?',
@@ -77,6 +84,9 @@ export function registerSyncRoutes(
     // Push rejeté (version serveur plus récente) : renvoyer la version
     // gagnante pour que l'appareil émetteur converge immédiatement.
     const rejected: { type: string; id: string }[] = [];
+    // Concours dont une équipe ou l'état a changé : leur liste d'attente
+    // (#196) est remise à jour après l'écriture.
+    const concoursTouches = new Set<string>();
     db.exec('BEGIN');
     try {
       for (const raw of rawChanges) {
@@ -117,6 +127,16 @@ export function registerSyncRoutes(
           continue;
         }
 
+        if (change.type === 'concours') concoursTouches.add(change.id);
+        if (change.type === 'team') {
+          // Équipe supprimée : ses données sont effacées, le concours se lit
+          // dans la version précédente.
+          const cid =
+            concoursIdDe(change.data) ??
+            (existing?.data ? concoursIdDe(JSON.parse(existing.data)) : undefined);
+          if (cid) concoursTouches.add(cid);
+        }
+
         const seq = nextSeq(db, auth.orgId);
         upsertEntity.run(
           auth.orgId,
@@ -135,6 +155,7 @@ export function registerSyncRoutes(
       db.exec('ROLLBACK');
       throw err;
     }
+    for (const cid of concoursTouches) listeAttente.actualiser(auth.orgId, cid);
 
     const rows = selectSince.all(auth.orgId, cursor, PULL_PAGE_SIZE + 1) as unknown as EntityRow[];
     const hasMore = rows.length > PULL_PAGE_SIZE;

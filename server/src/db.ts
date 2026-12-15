@@ -129,7 +129,29 @@ export function openDb(path: string): DatabaseSync {
     );
 
     CREATE INDEX IF NOT EXISTS idx_reg_concours ON registrations(org_id, concours_id);
+
+    -- Téléphones à prévenir quand une équipe en liste d'attente monte, ou
+    -- quand la liste est close au tirage (#196).
+    CREATE TABLE IF NOT EXISTS registration_subs (
+      registration_id TEXT NOT NULL,
+      endpoint TEXT NOT NULL,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (registration_id, endpoint)
+    );
   `);
+
+  // Liste d'attente (#196) : colonnes ajoutées après coup aux bases existantes.
+  const regCols = (db.prepare('PRAGMA table_info(registrations)').all() as { name: string }[]).map(
+    (c) => c.name,
+  );
+  if (!regCols.includes('etat')) {
+    db.exec("ALTER TABLE registrations ADD COLUMN etat TEXT NOT NULL DEFAULT 'a_valider'");
+  }
+  if (!regCols.includes('team_id')) {
+    db.exec('ALTER TABLE registrations ADD COLUMN team_id TEXT');
+  }
   return db;
 }
 
@@ -139,6 +161,18 @@ export interface RegistrationRow {
   concours_id: string;
   players: string;
   club: string | null;
+  created_at: string;
+  /** Voir `EtatPreInscription` (listeAttente.ts). */
+  etat: 'a_valider' | 'liste_attente' | 'validee' | 'close';
+  /** Équipe créée à la validation. */
+  team_id: string | null;
+}
+
+export interface RegistrationSubRow {
+  registration_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
   created_at: string;
 }
 

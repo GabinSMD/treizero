@@ -10,6 +10,7 @@ import { hashPassword, signToken, verifyPassword, verifyToken } from './security
 import { registerSyncRoutes } from './sync.js';
 import { rateLimiter, registerPublicRoutes } from './public.js';
 import { registerPushRoutes } from './push.js';
+import { creerListeAttente } from './listeAttente.js';
 import type { InviteRow, OrgRow, UserRow } from './db.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -221,9 +222,12 @@ app.get('/api/health', async () => ({ ok: true, ts: new Date().toISOString() }))
 /* Synchronisation                                                     */
 /* ------------------------------------------------------------------ */
 
-registerSyncRoutes(app, db, (req) => authenticate(req.headers.authorization));
-registerPublicRoutes(app, db, (req) => authenticate(req.headers.authorization));
-registerPushRoutes(app, db, DATA_DIR, (req) => authenticate(req.headers.authorization));
+const push = registerPushRoutes(app, db, DATA_DIR, (req) =>
+  authenticate(req.headers.authorization),
+);
+const listeAttente = creerListeAttente(db, push.notifierPreInscription);
+registerSyncRoutes(app, db, (req) => authenticate(req.headers.authorization), listeAttente);
+registerPublicRoutes(app, db, (req) => authenticate(req.headers.authorization), listeAttente);
 
 /* ------------------------------------------------------------------ */
 /* Client statique (PWA) — production                                  */

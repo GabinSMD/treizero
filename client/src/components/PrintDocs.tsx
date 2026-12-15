@@ -330,7 +330,8 @@ export function BilanCaisseDoc({ bilan }: { bilan: BilanCaisse }) {
       {b.miseEquipe === undefined && (
         <p className="hint">
           Aucune mise renseignée sur ce concours : les montants ne peuvent pas être calculés.
-          Fixez-la dans l'onglet Résultats, section Indemnités.
+          Fixez-la dans l'onglet Résultats, section Indemnités — tant qu'elle est vide, cette
+          section affiche un calcul d'exemple à 4 € par joueur, qui n'est pas repris ici.
         </p>
       )}
 
@@ -378,6 +379,15 @@ export function BilanCaisseDoc({ bilan }: { bilan: BilanCaisse }) {
         </tbody>
       </table>
 
+      {b.forfaitsPayes > 0 && (
+        <p className="hint">
+          {pluriel(b.forfaitsPayes, 'forfait')} marqué{b.forfaitsPayes > 1 ? 's' : ''} payé
+          {b.forfaitsPayes > 1 ? 's' : ''}, non compté{b.forfaitsPayes > 1 ? 's' : ''} dans
+          l'encaissé : {formatEuros(b.forfaitsPayes * (b.miseEquipe ?? 0))} de plus en caisse s'ils
+          n'ont pas été remboursés.
+        </p>
+      )}
+
       <h3>Équipes non réglées</h3>
       {b.nonReglees.length === 0 ? (
         <p className="hint">Toutes les équipes engagées sont réglées ou à facturer.</p>
@@ -393,7 +403,12 @@ export function BilanCaisseDoc({ bilan }: { bilan: BilanCaisse }) {
       )}
 
       <h3>Indemnités et prix par place</h3>
-      {b.indemnites.length === 0 ? (
+      {b.indemnitesEnAttente ? (
+        <p className="hint">
+          Indemnités pas encore versées : tableau en cours. Elles seront comptées une fois la finale
+          jouée ou le concours clôturé.
+        </p>
+      ) : b.indemnites.length === 0 ? (
         <p className="hint">Aucune indemnité versée par cette formule.</p>
       ) : (
         <table className="print-table">

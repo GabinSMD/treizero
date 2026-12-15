@@ -24,6 +24,7 @@ const concours = {
   format: 'doublette' as const,
   miseParJoueur: 5,
   fraisPct: 0,
+  status: 'tableau' as const,
 };
 
 const equipes = [
@@ -93,8 +94,35 @@ describe('bilan de caisse', () => {
     expect(b.indemnitesVersees).toBe(4000);
   });
 
+  it('tableau en cours : aucune indemnité comptée, solde = encaissé', () => {
+    // Seul le premier tour est joué : pas de vainqueur, les éliminés des
+    // quarts sont numérotés à partir du rang 3.
+    const partiel: RankGroup[] = [
+      { rank: 3, label: 'Éliminés en quarts', teamIds: ['t1', 't2', 't3', 't4'] },
+    ];
+    const tousPayes = equipes.map((t) => ({ ...t, mise: 'paye' as const }));
+    const b = bilanCaisse({ ...concours, indemnitesJusquAuRang: 4 }, tousPayes, partiel);
+    expect(b.indemnitesEnAttente).toBe(true);
+    expect(b.indemnites).toEqual([]);
+    expect(b.indemnitesVersees).toBe(0);
+    expect(b.solde).toBe(b.encaisse);    expect(csvBilanCaisse(b)).toContain('Indemnité;Pas encore versées : tableau en cours;;0,00');
+  });
+
+  it('concours clôturé sans finale (qualificatif) : les indemnités se comptent', () => {
+    const qualifs: RankGroup[] = [{ rank: 3, label: 'Qualifiés', teamIds: ['t1', 't2'] }];
+    const b = bilanCaisse({ ...concours, status: 'termine' }, equipes, qualifs);
+    expect(b.indemnitesEnAttente).toBe(false);
+    expect(b.indemnitesVersees).toBe(4000);
+  });
+
+  it('signale les forfaits marqués payés, sans les compter dans l’encaissé', () => {
+    const b = bilanCaisse(concours, equipes, groupes);
+    expect(b.forfaitsPayes).toBe(1);
+    expect(b.encaisse).toBe(2000);
+  });
+
   it('sans mise fixée, rien n’est attendu ni versé', () => {
-    const b = bilanCaisse({ format: 'doublette' }, equipes, groupes);
+    const b = bilanCaisse({ format: 'doublette', status: 'termine' }, equipes, groupes);
     expect(b.miseEquipe).toBeUndefined();
     expect(b.attendues).toBe(0);
     expect(b.indemnitesVersees).toBe(0);
@@ -106,7 +134,7 @@ describe('bilan de caisse', () => {
   it('reste exact au centime avec une mise qui ne tombe pas juste en flottants', () => {
     // 1,45 € × 3 vaut 4,3500000000000005 en flottants.
     const b = bilanCaisse(
-      { format: 'triplette', miseParJoueur: 1.45 },
+      { format: 'triplette', miseParJoueur: 1.45, status: 'termine' },
       [equipe(1, { mise: 'paye' }), equipe(2, { mise: 'paye' }), equipe(3, { mise: 'paye' })],
       [],
     );
@@ -115,7 +143,7 @@ describe('bilan de caisse', () => {
   });
 
   it('relit l’ancienne mise par équipe telle quelle', () => {
-    const b = bilanCaisse({ format: 'triplette', miseParEquipe: 12 }, [equipe(1)], []);
+    const b = bilanCaisse({ format: 'triplette', miseParEquipe: 12, status: 'termine' }, [equipe(1)], []);
     expect(b.miseEquipe).toBe(1200);
     expect(b.miseParJoueur).toBeUndefined();
   });

@@ -44,6 +44,12 @@ export interface BilanCaisse {
   /** Équipes qui jouent : les forfaits n'en font pas partie. */
   equipesEngagees: number;
   forfaits: number;
+  /**
+   * Forfaits marqués « payé ». Hors de l'encaissé, comme dans `bilanMises` —
+   * rendre ou garder leur engagement est une décision d'organisateur — mais
+   * signalés : si l'argent n'a pas été rendu, il est dans la caisse.
+   */
+  forfaitsPayes: number;
   /** Mises attendues : chaque équipe engagée, quel que soit son règlement. */
   attendues: number;
   /** Équipes réglées. */
@@ -57,6 +63,12 @@ export interface BilanCaisse {
   nonReglees: EquipeCaisse[];
   facturees: EquipeCaisse[];
   fraisPct: number;
+  /**
+   * Vrai quand le tableau principal n'est pas fini : son classement partiel
+   * ferait toucher tout le pot aux premiers éliminés. Aucune indemnité n'est
+   * alors comptée.
+   */
+  indemnitesEnAttente: boolean;
   /** Indemnités par place, dans l'ordre du classement. */
   indemnites: LigneIndemniteCaisse[];
   /** Total des indemnités versées. */
@@ -86,11 +98,22 @@ const equipeCaisse = (t: Team): EquipeCaisse => ({
  * rien à répartir : on ne reprend pas ici le barème d'exemple que l'onglet
  * propose pour amorcer la saisie, ce serait faire signer un montant que
  * personne n'a choisi.
+ *
+ * Les indemnités ne se comptent qu'une fois le classement acquis : finale
+ * jouée (le vainqueur est connu) ou concours clôturé — un concours
+ * qualificatif n'a pas de finale. Avant, `bracketRanking` numérote les premiers
+ * éliminés à partir du rang 3 et la répartition leur donnerait tout le pot :
+ * une somme jamais versée, sur un document signé.
  */
 export function bilanCaisse(
   concours: Pick<
     Concours,
-    'format' | 'miseParJoueur' | 'miseParEquipe' | 'fraisPct' | 'indemnitesJusquAuRang'
+    | 'format'
+    | 'miseParJoueur'
+    | 'miseParEquipe'
+    | 'fraisPct'
+    | 'indemnitesJusquAuRang'
+    | 'status'
   >,
   teams: Team[],
   groups: RankGroup[],
@@ -102,7 +125,13 @@ export function bilanCaisse(
   const fraisPct = concours.fraisPct ?? 0;
 
   const pot = Math.max(0, (miseEuros ?? 0) * engagees * (1 - fraisPct / 100));
-  const repartition = repartitionIndemnites(groups, pot, concours.indemnitesJusquAuRang, engagees);
+  const classementAcquis = concours.status === 'termine' || groups.some((g) => g.rank === 1);
+  const repartition = repartitionIndemnites(
+    classementAcquis ? groups : [],
+    pot,
+    concours.indemnitesJusquAuRang,
+    engagees,
+  );
   const indemnites = repartition.lignes.map((l) => {
     const parEquipe = l.paye ? centimes(l.parEquipe) : 0;
     return {
@@ -128,6 +157,7 @@ export function bilanCaisse(
       concours.miseParJoueur === undefined ? undefined : centimes(concours.miseParJoueur),
     equipesEngagees: engagees,
     forfaits: mises.forfaits,
+    forfaitsPayes: teams.filter((t) => t.forfait && etatMise(t) === 'paye').length,
     attendues: engagees * mise,
     reglees: mises.parEtat.paye,
     encaisse: mises.encaisse,
@@ -136,6 +166,7 @@ export function bilanCaisse(
     nonReglees: avecEtat('non_paye'),
     facturees: avecEtat('facturation'),
     fraisPct,
+    indemnitesEnAttente: !classementAcquis && groups.length > 0,
     indemnites,
     indemnitesVersees,
     solde: mises.encaisse - indemnitesVersees,
@@ -209,6 +240,9 @@ export function csvBilanCaisse(b: BilanCaisse): string {
       l.nbEquipes,
       montantCsv(l.sousTotal),
     ]);
+  }
+  if (b.indemnitesEnAttente) {
+    lignes.push(['Indemnité', 'Pas encore versées : tableau en cours', '', montantCsv(0)]);
   }
   lignes.push(['Total', 'Indemnités versées', '', montantCsv(b.indemnitesVersees)]);
   lignes.push(['Total', 'Solde de caisse (encaissé − indemnités)', '', montantCsv(b.solde)]);

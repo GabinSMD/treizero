@@ -1,7 +1,9 @@
 import type { Concours, FeuilleMatch, Match, Poule, Team } from '@shared';
 import {
   arbitrageReport,
+  bilanCaisse,
   classementRondes,
+  csvBilanCaisse,
   csvInscrits,
   designationCategorie,
   ecrireFeuilleFichier,
@@ -16,7 +18,7 @@ import {
   isRondesMode,
   modeLabel,
 } from './labels';
-import { finalRanking } from './results';
+import { classementIndemnites, finalRanking } from './results';
 
 /** Déclenche le téléchargement d'un fichier texte dans le navigateur. */
 export function downloadText(filename: string, text: string, mime: string): void {
@@ -242,6 +244,15 @@ export function exportQualifiesCSV(concours: Concours, teams: Team[]): void {
 
 export function exportEngagesCSV(concours: Concours, teams: Team[]): void {
   downloadText(`engages-${safeFilename(concours.name)}.csv`, engagesCSV(concours, teams), 'text/csv');
+}
+
+/** Bilan de caisse en CSV, pour la comptabilité du club. */
+export function exportBilanCaisseCSV(concours: Concours, teams: Team[], matches: Match[]): void {
+  downloadText(
+    `bilan-caisse-${safeFilename(concours.name)}.csv`,
+    csvBilanCaisse(bilanCaisse(concours, teams, classementIndemnites(concours, matches))),
+    'text/csv',
+  );
 }
 
 export function exportClassementCSV(

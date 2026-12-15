@@ -506,6 +506,17 @@ export const FAQ: FaqEntry[] = [
       'La répartition est suggérée par groupe de classement (le vainqueur touche le double du finaliste, etc.), arrondie à 0,10 €, et s\'imprime avec les résultats.',
     ],
   },
+  {
+    id: 'bilan-caisse',
+    category: 'Tableau',
+    question: 'Comment remettre le bilan de caisse au trésorier ?',
+    keywords: ['caisse', 'tresorier', 'bilan', 'solde', 'comptabilite', 'mise', 'indemnites', 'csv'],
+    steps: [
+      'Concours clôturé : onglet « Résultats » → « Bilan de caisse » (impression) ou « Bilan de caisse (CSV) ». En cours de journée : onglet « Équipes » → Imprimer → « Bilan de caisse ».',
+      'La feuille réunit les mises attendues et encaissées, les équipes non réglées ou à facturer avec leur numéro, les indemnités versées par place et le solde (encaissé − indemnités).',
+      'Les montants sont au centime ; seul l\'arrondi des indemnités à 0,10 € par équipe s\'applique, et il est écrit sur la feuille. Le CSV s\'ouvre dans un tableur pour la comptabilité du club.',
+    ],
+  },
 
   /* --------------------------- Hors ligne & SaaS ------------------------ */
   {

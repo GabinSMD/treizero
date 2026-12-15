@@ -1,4 +1,4 @@
-import { ChartColumn, ClipboardList, Euro, FolderOpen, Medal, Newspaper, Receipt, Save, Search, Ticket, Trophy } from 'lucide-react';
+import { ChartColumn, ClipboardList, Coins, Euro, FolderOpen, Medal, Newspaper, Receipt, Save, Search, Ticket, Trophy } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Concours, Match, MatchStage, Poule, Team } from '@shared';
@@ -30,6 +30,7 @@ import { TirRanking } from '../../components/TirRanking';
 import { isIndividualMode, isRondesMode, isTirMode } from '../../lib/labels';
 import {
   exportArbitrageCSV,
+  exportBilanCaisseCSV,
   exportQualifiesCSV,
   exportBackupJSON,
   exportClassementCSV,
@@ -493,6 +494,26 @@ function ExportBar({ concours, teams, poules, matches }: Props) {
         >
           <FolderOpen className="ic" aria-hidden /> Graphique
         </Link>
+      )}
+      {/* Le compte de la journée se fait une fois les indemnités versées :
+          concours clôturé. Avant, c'est l'onglet Équipes qui le donne. */}
+      {concours.status === 'termine' && (
+        <>
+          <Link
+            className="btn btn-ghost btn-sm"
+            to={`/concours/${concours.id}/imprimer/bilan-caisse`}
+            title="Mises, indemnités et solde, à remettre au trésorier"
+          >
+            <Coins className="ic" aria-hidden /> Bilan de caisse
+          </Link>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() => exportBilanCaisseCSV(concours, teams, matches)}
+            title="Le bilan de caisse, pour la comptabilité du club"
+          >
+            <Coins className="ic" aria-hidden /> Bilan de caisse (CSV)
+          </button>
+        </>
       )}
       <button
         className="btn btn-ghost btn-sm"

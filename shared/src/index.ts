@@ -39,6 +39,7 @@ export * from './engine/licencesImport';
 export * from './engine/fraicheurLicencies';
 export * from './engine/formations';
 export * from './engine/mises';
+export * from './engine/bilanCaisse';
 export * from './engine/evolutionScore';
 export * from './engine/permutationClassement';
 export * from './engine/besoinTerrains';

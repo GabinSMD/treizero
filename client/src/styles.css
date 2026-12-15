@@ -7016,3 +7016,30 @@ h2 {
   font-size: 1.15rem;
   font-weight: 600;
 }
+
+/* Bilan de caisse : montants alignés à droite, chiffres à chasse fixe pour
+   que les colonnes s'additionnent à l'œil. */
+.print-caisse h3 {
+  font-size: 0.95rem;
+  margin: 0.9rem 0 0.3rem;
+}
+
+.print-caisse .cell-montant {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-caisse-solde {
+  margin-top: 0.9rem;
+  max-width: 24rem;
+  margin-left: auto;
+}
+
+.print-caisse-signatures {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2.5rem;
+  padding-bottom: 3rem;
+  font-size: 0.85rem;
+}

@@ -12,6 +12,7 @@ import { Fragment, useMemo } from 'react';
 import type { BilanAvantTirage, Concours, Licencie, Match, Poule, Team } from '@shared';
 import {
   bilanMises,
+  formatEuros,
   miseEquipe,
   syntheseNonPaye,
   dureeMinutes,
@@ -21,6 +22,7 @@ import {
   partiesLancees,
   presseSections,
   trierEquipes,
+  type BilanCaisse,
   type FicheDeJeu,
   type PresseSection,
   type TriEquipes,
@@ -279,6 +281,184 @@ export function SyntheseNonPayeDoc({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Bilan de caisse                                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * La feuille remise au trésorier le soir du concours : les mises, les
+ * indemnités et le solde, signée en bas.
+ *
+ * Les montants sont écrits au centime, sans arrondi d'affichage : chaque ligne
+ * se recalcule à la main. Le seul arrondi — celui des indemnités, à 0,10 € par
+ * équipe — est annoncé sur la feuille.
+ */
+export function BilanCaisseDoc({ bilan }: { bilan: BilanCaisse }) {
+  const b = bilan;
+  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  const listeEquipes = (equipes: BilanCaisse['nonReglees']) => (
+    <table className="print-table">
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Équipe</th>
+          <th>Club</th>
+          <th>Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        {equipes.map((t) => (
+          <tr key={t.numero}>
+            <td className="cell-number">{t.numero}</td>
+            <td>{t.joueurs}</td>
+            <td>{t.club}</td>
+            <td className="cell-montant">{formatEuros(b.miseEquipe ?? 0)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  const versees = b.indemnites.some((l) => l.paye);
+
+  return (
+    <div className="print-liste print-caisse">
+      <h2>Bilan de caisse</h2>
+      {b.miseEquipe === undefined && (
+        <p className="hint">
+          Aucune mise renseignée sur ce concours : les montants ne peuvent pas être calculés.
+          Fixez-la dans l'onglet Résultats, section Indemnités.
+        </p>
+      )}
+
+      <h3>Mises</h3>
+      <table className="print-table">
+        <tbody>
+          <tr>
+            <td>
+              {b.miseParJoueur !== undefined
+                ? `Mise par équipe (${formatEuros(b.miseParJoueur)} par joueur)`
+                : 'Mise par équipe'}
+            </td>
+            <td />
+            <td className="cell-montant">{formatEuros(b.miseEquipe ?? 0)}</td>
+          </tr>
+          <tr>
+            <td>
+              Mises attendues
+              {b.forfaits > 0 && ` (${pluriel(b.forfaits, 'forfait')} non compté${b.forfaits > 1 ? 's' : ''})`}
+            </td>
+            <td>{pluriel(b.equipesEngagees, 'équipe')}</td>
+            <td className="cell-montant">{formatEuros(b.attendues)}</td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Mises encaissées</strong>
+            </td>
+            <td>{pluriel(b.reglees, 'équipe')}</td>
+            <td className="cell-montant">
+              <strong>{formatEuros(b.encaisse)}</strong>
+            </td>
+          </tr>
+          {b.facturees.length > 0 && (
+            <tr>
+              <td>Mises à facturer</td>
+              <td>{pluriel(b.facturees.length, 'équipe')}</td>
+              <td className="cell-montant">{formatEuros(b.aFacturer)}</td>
+            </tr>
+          )}
+          <tr>
+            <td>Mises restant dues</td>
+            <td>{pluriel(b.nonReglees.length, 'équipe')}</td>
+            <td className="cell-montant">{formatEuros(b.restantDu)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Équipes non réglées</h3>
+      {b.nonReglees.length === 0 ? (
+        <p className="hint">Toutes les équipes engagées sont réglées ou à facturer.</p>
+      ) : (
+        listeEquipes(b.nonReglees)
+      )}
+
+      {b.facturees.length > 0 && (
+        <>
+          <h3>Équipes à facturer</h3>
+          {listeEquipes(b.facturees)}
+        </>
+      )}
+
+      <h3>Indemnités et prix par place</h3>
+      {b.indemnites.length === 0 ? (
+        <p className="hint">Aucune indemnité versée par cette formule.</p>
+      ) : (
+        <table className="print-table">
+          <thead>
+            <tr>
+              <th>Place</th>
+              <th>Équipes</th>
+              <th>Par équipe</th>
+              <th>Sous-total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {b.indemnites.map((l) => (
+              <tr key={l.rank}>
+                <td>{l.label}</td>
+                <td>{l.nbEquipes}</td>
+                <td className="cell-montant">{l.paye ? formatEuros(l.parEquipe) : 'lots / tickets'}</td>
+                <td className="cell-montant">{l.paye ? formatEuros(l.sousTotal) : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {versees && (
+        <p className="hint">
+          Mises attendues
+          {b.fraisPct > 0 ? ` moins ${b.fraisPct.toLocaleString('fr-FR')} % de frais d'organisation` : ''}
+          , réparties par place et arrondies à 0,10 € par équipe.
+        </p>
+      )}
+
+      <table className="print-table print-caisse-solde">
+        <tbody>
+          <tr>
+            <td>Mises encaissées</td>
+            <td className="cell-montant">{formatEuros(b.encaisse)}</td>
+          </tr>
+          <tr>
+            <td>− Indemnités versées</td>
+            <td className="cell-montant">{formatEuros(b.indemnitesVersees)}</td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Solde de caisse</strong>
+            </td>
+            <td className="cell-montant">
+              <strong>{formatEuros(b.solde)}</strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      {b.restantDu > 0 && (
+        <p className="hint">
+          Hors {formatEuros(b.restantDu)} restant dus
+          {b.aFacturer > 0 ? ` et ${formatEuros(b.aFacturer)} à facturer` : ''}.
+        </p>
+      )}
+      {b.restantDu === 0 && b.aFacturer > 0 && (
+        <p className="hint">Hors {formatEuros(b.aFacturer)} à facturer.</p>
+      )}
+
+      <p className="print-caisse-signatures">
+        <span>Le responsable de la table de marque</span>
+        <span>Le trésorier</span>
+      </p>
     </div>
   );
 }

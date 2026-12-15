@@ -1,10 +1,11 @@
-import { Printer, Square } from 'lucide-react';
+import { Download, Printer, Square } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { Match, Team } from '@shared';
 import {
   arbitrageReport,
   bilanArbitrage,
+  bilanCaisse,
   fichesDeJeu,
   bracketSizeOf,
   isByeMatch,
@@ -16,6 +17,7 @@ import {
   rapportDelegue,
 } from '@shared';
 import {
+  BilanCaisseDoc,
   BilanLicences,
   BilanPaiements,
   FichesDeJeu,
@@ -37,6 +39,8 @@ import {
 import { teamDisplayName } from '../components/TeamLabel';
 import { FORMAT_LABELS, NIVEAU_LABELS, POULE_SLOT_LABELS, formatDateFr } from '../lib/labels';
 import { formateurTerrain } from '../lib/terrain';
+import { exportBilanCaisseCSV } from '../lib/export';
+import { classementIndemnites } from '../lib/results';
 
 function sideText(m: Match, side: 'A' | 'B', teamsById: Map<string, Team>): string {
   const players = side === 'A' ? m.playersA : m.playersB;
@@ -127,6 +131,13 @@ export function PrintPage() {
         : [],
     [doc, concours, teams, poules, matches, triFiches, selectionFiches],
   );
+  const caisse = useMemo(
+    () =>
+      doc === 'bilan-caisse' && concours
+        ? bilanCaisse(concours, teams, classementIndemnites(concours, matches))
+        : undefined,
+    [doc, concours, teams, matches],
+  );
   const [toursMasques, setToursMasques] = useState<Set<number>>(new Set());
   const printed = useRef(false);
 
@@ -202,6 +213,15 @@ export function PrintPage() {
         <Link className="btn btn-ghost" to={`/concours/${concours.id}`}>
           ← Retour au concours
         </Link>
+        {doc === 'bilan-caisse' && (
+          <button
+            className="btn btn-ghost"
+            onClick={() => exportBilanCaisseCSV(concours, teams, matches)}
+            title="Le même bilan, pour la comptabilité du club"
+          >
+            <Download className="ic" aria-hidden /> CSV
+          </button>
+        )}
         {avecTri && (
           <label className="print-option">
             Trier par
@@ -350,6 +370,8 @@ export function PrintPage() {
       {doc === 'synthese-non-paye' && (
         <SyntheseNonPayeDoc concours={concours} teams={teams} licencies={licencies} />
       )}
+
+      {doc === 'bilan-caisse' && caisse && <BilanCaisseDoc bilan={caisse} />}
 
       {doc === 'absents' && <ListeAbsents teams={teams} />}
       {doc === 'bilan-licences' && bilan && <BilanLicences bilan={bilan} />}

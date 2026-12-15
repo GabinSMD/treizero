@@ -41,3 +41,13 @@ export function concoursWinners(
 ): string[] {
   return finalRanking(concours, teams, poules, matches).find((g) => g.rank === 1)?.teamIds ?? [];
 }
+
+/**
+ * Classement sur lequel se répartissent les indemnités : celui du concours
+ * principal, comme dans l'onglet Résultats. Les rondes et le tir n'y versent
+ * pas d'indemnités — liste vide.
+ */
+export function classementIndemnites(concours: Concours, matches: Match[]): RankGroup[] {
+  if (isTirMode(concours.mode) || isRondesMode(concours.mode)) return [];
+  return bracketRanking(matches, 'principal');
+}

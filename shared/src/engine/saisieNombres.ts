@@ -114,3 +114,20 @@ export function raisonRefusMise(valeur: number): string | undefined {
   }
   return undefined;
 }
+
+/** Borne haute du nombre maximal d'équipes d'un concours. Garde-fou de saisie. */
+export const MAX_EQUIPES = 9999;
+
+/**
+ * Pourquoi ce nombre maximal d'équipes est refusé — ou `undefined` s'il passe.
+ * Au-delà de ce nombre, les pré-inscriptions en ligne passent en liste
+ * d'attente (#196).
+ */
+export function raisonRefusMaxEquipes(valeur: number): string | undefined {
+  const nonNombre = raisonNonNombre(valeur);
+  if (nonNombre) return nonNombre;
+  if (!Number.isInteger(valeur)) return 'Un nombre d\'équipes est un nombre entier.';
+  if (valeur < 2) return 'Un concours compte au moins 2 équipes.';
+  if (valeur > MAX_EQUIPES) return `Le nombre d'équipes ne peut pas dépasser ${MAX_EQUIPES}.`;
+  return undefined;
+}

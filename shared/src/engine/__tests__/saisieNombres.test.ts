@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_DECALAGE, MAX_MISE, raisonRefusDecalage, raisonRefusMise } from '../saisieNombres';
+import {
+  MAX_DECALAGE,
+  MAX_EQUIPES,
+  MAX_MISE,
+  raisonRefusDecalage,
+  raisonRefusMaxEquipes,
+  raisonRefusMise,
+} from '../saisieNombres';
 
 /**
  * « Un champ nombre ne refuse jamais sans dire pourquoi. »
@@ -166,5 +173,20 @@ describe('la règle du lot : un refus porte toujours une phrase', () => {
       expect(raison).toMatch(/^[A-ZÀ-Þ]/);
       expect(raison).toMatch(/\.$/);
     }
+  });
+});
+
+describe('raisonRefusMaxEquipes (liste d attente, #196)', () => {
+  it('accepte un nombre entier d au moins 2 équipes', () => {
+    expect(raisonRefusMaxEquipes(2)).toBeUndefined();
+    expect(raisonRefusMaxEquipes(64)).toBeUndefined();
+    expect(raisonRefusMaxEquipes(MAX_EQUIPES)).toBeUndefined();
+  });
+
+  it('refuse en disant pourquoi', () => {
+    expect(raisonRefusMaxEquipes(1)).toMatch(/au moins 2/);
+    expect(raisonRefusMaxEquipes(12.5)).toMatch(/entier/);
+    expect(raisonRefusMaxEquipes(Number.NaN)).toMatch(/pas un nombre/);
+    expect(raisonRefusMaxEquipes(MAX_EQUIPES + 1)).toMatch(/dépasser/);
   });
 });

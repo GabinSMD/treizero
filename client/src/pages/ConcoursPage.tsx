@@ -17,6 +17,7 @@ import { useConcours, useMatches, usePoules, useTeams } from '../db/hooks';
 import { ConcoursForm } from '../components/ConcoursForm';
 import { LienMultisite } from '../components/LienMultisite';
 import { PretPourDemain } from '../components/PretPourDemain';
+import { AvertissementPreInscriptions } from '../components/RegistrationsPanel';
 import { DeclarationsWatch } from '../components/DeclarationsWatch';
 import { Modal } from '../components/Modal';
 import { QuickScore } from '../components/QuickScore';
@@ -254,6 +255,13 @@ export function ConcoursPage() {
         teams={teams ?? []}
         onParametres={() => setEditing(true)}
       />
+
+      {active !== 'equipes' && (
+        <AvertissementPreInscriptions
+          concours={concours}
+          onGo={() => navigate(`/concours/${concours.id}/equipes`, { replace: true })}
+        />
+      )}
 
       <DeclarationsWatch
         concours={concours}

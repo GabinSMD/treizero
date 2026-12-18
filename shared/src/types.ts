@@ -383,6 +383,11 @@ export interface Concours {
    */
   miseParJoueur?: number;
   /**
+   * Nombre maximal d'équipes. Au-delà, les pré-inscriptions en ligne passent en
+   * liste d'attente (voir `server/src/listeAttente.ts`). Absent : pas de limite.
+   */
+  maxEquipes?: number;
+  /**
    * @deprecated Ancien champ, en **euros par équipe**. Conservé pour les
    * concours déjà enregistrés : le relire comme une mise par joueur
    * multiplierait leur engagement par 2 ou 3. Ne plus écrire — `miseEquipe()`

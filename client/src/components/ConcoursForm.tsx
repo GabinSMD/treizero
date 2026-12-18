@@ -15,9 +15,11 @@ import {
   accepteConsolante,
   JEUX_FEDERAUX,
   MAX_DECALAGE,
+  MAX_EQUIPES,
   MAX_MISE,
   bornesParties,
   raisonRefusDecalage,
+  raisonRefusMaxEquipes,
   raisonRefusMise,
   categorieDuDessous,
   championnatsDuJeu,
@@ -128,6 +130,7 @@ export function ConcoursForm({ initial, onSubmit, onCancel, lockStructure }: Pro
   );
   const [nbQualifies, setNbQualifies] = useState<number | ''>(initial?.nbQualifies ?? '');
   const [miseParJoueur, setMiseParJoueur] = useState<number | ''>(initial?.miseParJoueur ?? '');
+  const [maxEquipes, setMaxEquipes] = useState<number | ''>(initial?.maxEquipes ?? '');
   /**
    * Ancienne mise **par équipe** d'un concours déjà enregistré. On ne la
    * convertit pas : diviser 10 € par 3 donnerait 3,33 €, et surtout on ne sait
@@ -219,6 +222,8 @@ export function ConcoursForm({ initial, onSubmit, onCancel, lockStructure }: Pro
   const raisonDecalageTerrain =
     decalageTerrain === '' ? undefined : raisonRefusDecalage(Number(decalageTerrain));
   const raisonMise = miseParJoueur === '' ? undefined : raisonRefusMise(Number(miseParJoueur));
+  const raisonMaxEquipes =
+    maxEquipes === '' ? undefined : raisonRefusMaxEquipes(Number(maxEquipes));
 
   /* ------------------------------------------------------------------ */
   /* Numéro de concours fédéral (§3.A)                                   */
@@ -345,6 +350,7 @@ export function ConcoursForm({ initial, onSubmit, onCancel, lockStructure }: Pro
       // En rondes, le classement se fait au goal-average : le score est requis.
       vainqueurSeul: !isRondesMode(mode) && !isTirMode(mode) && vainqueurSeul ? true : undefined,
       miseParJoueur: miseParJoueur === '' ? undefined : Number(miseParJoueur),
+      maxEquipes: maxEquipes === '' ? undefined : Number(maxEquipes),
       // L'ancien champ ne survit que tant qu'aucune mise par joueur n'est
       // saisie : garder les deux ferait cohabiter deux vérités.
       miseParEquipe: miseParJoueur === '' ? miseHeritee : undefined,
@@ -622,6 +628,27 @@ export function ConcoursForm({ initial, onSubmit, onCancel, lockStructure }: Pro
             </span>
           </label>
         )}
+      </div>
+      <div className="form-row">
+        <label>
+          Nombre maximal d'équipes (facultatif)
+          <input
+            type="number"
+            min={2}
+            max={MAX_EQUIPES}
+            step={1}
+            value={maxEquipes}
+            placeholder="Sans limite"
+            onChange={(e) => setMaxEquipes(e.target.value === '' ? '' : Number(e.target.value))}
+          />
+          {raisonMaxEquipes ? (
+            <small className="form-error">{raisonMaxEquipes}</small>
+          ) : (
+            <small className="form-hint">
+              Au-delà, les pré-inscriptions en ligne passent en liste d'attente.
+            </small>
+          )}
+        </label>
       </div>
       {mode === 'elimination_directe' && (
         <label>

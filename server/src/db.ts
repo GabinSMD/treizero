@@ -152,6 +152,9 @@ export function openDb(path: string): DatabaseSync {
   if (!regCols.includes('team_id')) {
     db.exec('ALTER TABLE registrations ADD COLUMN team_id TEXT');
   }
+  if (!regCols.includes('montee')) {
+    db.exec('ALTER TABLE registrations ADD COLUMN montee INTEGER NOT NULL DEFAULT 0');
+  }
   return db;
 }
 
@@ -163,9 +166,11 @@ export interface RegistrationRow {
   club: string | null;
   created_at: string;
   /** Voir `EtatPreInscription` (listeAttente.ts). */
-  etat: 'a_valider' | 'liste_attente' | 'validee' | 'close';
+  etat: 'a_valider' | 'liste_attente' | 'validee' | 'close' | 'refusee';
   /** Équipe créée à la validation. */
   team_id: string | null;
+  /** 1 si elle est sortie de la liste d'attente : elle sera close au tirage si elle n'est pas validée. */
+  montee: number;
 }
 
 export interface RegistrationSubRow {

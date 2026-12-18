@@ -205,4 +205,87 @@ describe('creerListeAttente (base en mémoire)', () => {
     assert.equal(t.etat('r1'), 'a_valider');
     assert.equal(t.etat('r2'), 'a_valider');
   });
+
+  it('au tirage, ferme aussi une équipe montée de la liste mais pas validée, et la prévient', () => {
+    const t = monter();
+    t.equipe('t1');
+    t.equipe('t2');
+    t.preInscription('r1', 'liste_attente', '2026-05-01T10:00:01Z');
+    t.entite('team', 't1', null, 1);
+    t.liste.actualiser(ORG, CID); // r1 monte
+    assert.equal(t.etat('r1'), 'a_valider');
+    t.preInscription('r0', 'a_valider', '2026-05-01T09:00:00Z'); // jamais en attente
+    t.envois.length = 0;
+
+    t.concours('poules', 2);
+    t.liste.actualiser(ORG, CID);
+    assert.equal(t.etat('r1'), 'close');
+    assert.equal(t.etat('r0'), 'a_valider');
+    assert.deepEqual(t.envois.map((e) => e.id), ['r1']);
+    assert.match(t.envois[0]?.message.title ?? '', /close/);
+  });
+
+  it('une équipe montée à la main puis non validée est aussi close au tirage', () => {
+    const t = monter();
+    t.equipe('t1');
+    t.equipe('t2');
+    t.preInscription('r1', 'liste_attente', '2026-05-01T10:00:01Z');
+    t.liste.promouvoir(ORG, 'r1');
+    t.concours('tableau', 2);
+    t.liste.actualiser(ORG, CID);
+    assert.equal(t.etat('r1'), 'close');
+  });
+
+  it('refuse une pré-inscription : elle reste lisible comme refusée et l équipe est prévenue', () => {
+    const t = monter();
+    t.equipe('t1');
+    t.preInscription('r1', 'a_valider', '2026-05-01T10:00:00Z');
+    t.preInscription('r2', 'liste_attente', '2026-05-01T10:00:01Z');
+
+    assert.equal(t.liste.refuser(ORG, 'r1'), true);
+    assert.equal(t.etat('r1'), 'refusee');
+    assert.equal(t.envois[0]?.id, 'r1');
+    assert.match(t.envois[0]?.message.title ?? '', /refusée/);
+    // La place libérée revient à la liste d'attente.
+    assert.equal(t.etat('r2'), 'a_valider');
+    assert.equal(t.envois[1]?.id, 'r2');
+
+    assert.equal(t.liste.refuser(ORG, 'r1'), false);
+    assert.equal(t.liste.refuser(ORG, 'inconnue'), false);
+  });
+
+  it('retirer une équipe de la liste d attente la marque refusée', () => {
+    const t = monter();
+    t.equipe('t1');
+    t.equipe('t2');
+    t.preInscription('r1', 'liste_attente', '2026-05-01T10:00:01Z');
+    assert.equal(t.liste.refuser(ORG, 'r1'), true);
+    assert.equal(t.etat('r1'), 'refusee');
+    assert.equal(t.liste.capacite(ORG, CID).occupees, 2);
+  });
+
+  it('ne valide qu une pré-inscription à valider', () => {
+    const t = monter();
+    t.preInscription('r1', 'a_valider', '2026-05-01T10:00:00Z');
+    t.preInscription('r2', 'liste_attente', '2026-05-01T10:00:01Z');
+    t.preInscription('r3', 'close', '2026-05-01T10:00:02Z');
+
+    assert.equal(t.liste.valider(ORG, 'r2', 'tx'), false);
+    assert.equal(t.liste.valider(ORG, 'r3', 'tx'), false);
+    assert.equal(t.etat('r2'), 'liste_attente');
+    assert.equal(t.etat('r3'), 'close');
+
+    assert.equal(t.liste.valider(ORG, 'r1', 't9'), true);
+    assert.equal(t.etat('r1'), 'validee');
+    assert.equal(t.liste.valider(ORG, 'r1', 't9'), false);
+  });
+
+  it('donne le vrai nombre de places prises quand le plafond est dépassé', () => {
+    const t = monter();
+    t.equipe('t1');
+    t.equipe('t2');
+    t.preInscription('r1', 'liste_attente', '2026-05-01T10:00:01Z');
+    t.liste.promouvoir(ORG, 'r1');
+    assert.deepEqual(t.liste.capacite(ORG, CID), { occupees: 3, maxEquipes: 2 });
+  });
 });

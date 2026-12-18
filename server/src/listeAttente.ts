@@ -19,9 +19,11 @@ import type { EntityRow, RegistrationRow, ShareRow } from './db.js';
  * - `a_valider` : en attente de la table de marque (elle occupe une place) ;
  * - `liste_attente` : concours complet, elle attend son tour ;
  * - `validee` : la table de marque en a fait une équipe ;
- * - `close` : la liste d'attente a été fermée au tirage, sans place pour elle.
+ * - `close` : la liste d'attente a été fermée au tirage, sans place pour elle
+ *   (y compris une équipe sortie de la liste mais pas validée avant le tirage) ;
+ * - `refusee` : la table de marque l'a refusée, ou retirée de la liste d'attente.
  */
-export type EtatPreInscription = 'a_valider' | 'liste_attente' | 'validee' | 'close';
+export type EtatPreInscription = 'a_valider' | 'liste_attente' | 'validee' | 'close' | 'refusee';
 
 export interface PreInscriptionAttente {
   id: string;
@@ -126,6 +128,18 @@ export interface ListeAttente {
   preInscriptions(orgId: string, concoursId: string): PreInscriptionAttente[];
   /** Fait monter une équipe en attente, à la main. `false` si elle n'était pas en attente. */
   promouvoir(orgId: string, registrationId: string): boolean;
+  /**
+   * La table de marque refuse une pré-inscription (ou la retire de la liste
+   * d'attente) : elle est marquée refusée et l'équipe est prévenue. La place
+   * libérée revient à la liste d'attente. `false` si elle n'était ni à valider
+   * ni en attente.
+   */
+  refuser(orgId: string, registrationId: string): boolean;
+  /**
+   * La table de marque a validé une pré-inscription : `teamId` est l'équipe
+   * créée sur la tablette. `false` si elle n'était pas à valider.
+   */
+  valider(orgId: string, registrationId: string, teamId: string): boolean;
 }
 
 export function creerListeAttente(
@@ -151,6 +165,13 @@ export function creerListeAttente(
   const setEtat = db.prepare(
     'UPDATE registrations SET etat = ? WHERE id = ? AND org_id = ? AND etat = ?',
   );
+  const monter = db.prepare(
+    "UPDATE registrations SET etat = 'a_valider', montee = 1 WHERE id = ? AND org_id = ? AND etat = 'liste_attente'",
+  );
+  const setValidee = db.prepare(
+    "UPDATE registrations SET etat = 'validee', team_id = ? WHERE id = ? AND org_id = ? AND etat = 'a_valider'",
+  );
+  const deleteSubs = db.prepare('DELETE FROM registration_subs WHERE registration_id = ?');
   const selectShare = db.prepare(
     'SELECT * FROM shares WHERE org_id = ? AND concours_id = ? AND revoked = 0',
   );
@@ -203,25 +224,29 @@ export function creerListeAttente(
     };
   };
 
-  return {
+  const liste: ListeAttente = {
     capacite,
 
     preInscriptions: (orgId, concoursId) => lignes(orgId, concoursId).map(versAttente),
 
     actualiser(orgId, concoursId) {
       const rows = lignes(orgId, concoursId);
-      if (!rows.some((r) => r.etat === 'liste_attente')) return;
+      // Une équipe sortie de la liste mais pas encore validée est concernée
+      // par la fermeture au tirage.
+      const enJeu = (r: RegistrationRow) =>
+        r.etat === 'liste_attente' || (r.etat === 'a_valider' && r.montee === 1);
+      if (!rows.some(enJeu)) return;
       const concours = lireConcours(orgId, concoursId);
       if (!concours) return;
       const nom = concours.name ?? 'Concours';
 
       if (concours.status !== 'inscriptions') {
         for (const r of rows) {
-          if (r.etat !== 'liste_attente') continue;
-          if (setEtat.run('close', r.id, orgId, 'liste_attente').changes === 0) continue;
+          if (!enJeu(r)) continue;
+          if (setEtat.run('close', r.id, orgId, r.etat).changes === 0) continue;
           envoyer(r.id, {
             title: 'Liste d\'attente close',
-            body: `${nom} : le tirage a eu lieu et aucune place ne s'est libérée. Merci de votre intérêt.`,
+            body: `${nom} : le tirage a eu lieu et aucune place ne vous a été attribuée. Merci de votre intérêt.`,
             url: lienPublic(orgId, concoursId),
           });
         }
@@ -230,7 +255,7 @@ export function creerListeAttente(
 
       const { occupees, maxEquipes } = capacite(orgId, concoursId);
       for (const id of aPromouvoir(maxEquipes, occupees, rows.map(versAttente))) {
-        if (setEtat.run('a_valider', id, orgId, 'liste_attente').changes === 0) continue;
+        if (monter.run(id, orgId).changes === 0) continue;
         prevenirMontee(orgId, concoursId, nom, id);
       }
     },
@@ -238,10 +263,31 @@ export function creerListeAttente(
     promouvoir(orgId, registrationId) {
       const row = selectRow.get(registrationId, orgId) as unknown as RegistrationRow | undefined;
       if (!row || row.etat !== 'liste_attente') return false;
-      if (setEtat.run('a_valider', row.id, orgId, 'liste_attente').changes === 0) return false;
+      if (monter.run(row.id, orgId).changes === 0) return false;
       const nom = lireConcours(orgId, row.concours_id)?.name ?? 'Concours';
       prevenirMontee(orgId, row.concours_id, nom, row.id);
       return true;
     },
+
+    refuser(orgId, registrationId) {
+      const row = selectRow.get(registrationId, orgId) as unknown as RegistrationRow | undefined;
+      if (!row || (row.etat !== 'a_valider' && row.etat !== 'liste_attente')) return false;
+      if (setEtat.run('refusee', row.id, orgId, row.etat).changes === 0) return false;
+      const nom = lireConcours(orgId, row.concours_id)?.name ?? 'Concours';
+      envoyer(row.id, {
+        title: 'Pré-inscription refusée',
+        body: `${nom} : l'organisateur n'a pas retenu votre pré-inscription.`,
+        url: lienPublic(orgId, row.concours_id),
+      });
+      liste.actualiser(orgId, row.concours_id);
+      return true;
+    },
+
+    valider(orgId, registrationId, teamId) {
+      if (setValidee.run(teamId, registrationId, orgId).changes === 0) return false;
+      deleteSubs.run(registrationId);
+      return true;
+    },
   };
+  return liste;
 }

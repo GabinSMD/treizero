@@ -275,7 +275,7 @@ function suivrePreInscription(token: string, p: PreInscriptionSuivie): void {
 }
 
 interface EtatSuivi {
-  etat: 'a_valider' | 'liste_attente' | 'validee' | 'close';
+  etat: 'a_valider' | 'liste_attente' | 'validee' | 'close' | 'refusee';
   rang?: number;
 }
 
@@ -304,7 +304,7 @@ function MesPreInscriptions({ token }: { token: string }) {
         // hors ligne : on réessaiera
       }
     }
-    // Refusée par l'organisateur ou retirée de la liste : plus rien à suivre.
+    // Inconnue du serveur (concours supprimé, ancienne demande) : plus rien à suivre.
     if (disparues.length > 0) {
       enregistrerSuivi(token, liste.filter((p) => !disparues.includes(p.id)));
     }
@@ -343,6 +343,9 @@ function MesPreInscriptions({ token }: { token: string }) {
               )}
               {e.etat === 'validee' && (
                 <span className="notify-on"> — inscription validée.</span>
+              )}
+              {e.etat === 'refusee' && (
+                <span className="hint"> — pré-inscription refusée par l'organisateur.</span>
               )}
               {e.etat === 'close' && (
                 <span className="hint">

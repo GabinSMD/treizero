@@ -113,7 +113,7 @@ export function RegistrationsPanel({ concours }: { concours: Concours }) {
         )}
         {data?.maxEquipes != null && (
           <span className={`tag ${data.occupees >= data.maxEquipes ? 'tag-danger' : 'tag-ok'}`}>
-            {Math.min(data.occupees, data.maxEquipes)}/{data.maxEquipes} places
+            {data.occupees}/{data.maxEquipes} places
           </span>
         )}
       </h3>
@@ -179,5 +179,49 @@ export function RegistrationsPanel({ concours }: { concours: Concours }) {
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Avertissement avant le tirage (#196) : des pré-inscriptions attendent encore
+ * la table de marque. Au tirage, celles qui sont sorties de la liste d'attente
+ * sont closes. On prévient sans bloquer le tirage.
+ */
+export function AvertissementPreInscriptions({
+  concours,
+  onGo,
+}: {
+  concours: Concours;
+  onGo: () => void;
+}) {
+  const guest = getSession()?.guest === true;
+  const ouvert = concours.status === 'inscriptions';
+  const [aValider, setAValider] = useState(0);
+
+  useEffect(() => {
+    if (guest || !ouvert) return;
+    const refresh = async () => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+      try {
+        const res = await api<RegistrationsResponse>(
+          `/api/registrations?concoursId=${concours.id}`,
+        );
+        setAValider(res.registrations.filter((r) => r.etat === 'a_valider').length);
+      } catch {
+        // hors ligne : on réessaiera
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 20_000);
+    return () => window.clearInterval(timer);
+  }, [concours.id, guest, ouvert]);
+
+  if (guest || !ouvert || aValider === 0) return null;
+  return (
+    <button className="declarations-banner no-print" onClick={onGo}>
+      <PenLine className="ic" aria-hidden /> {aValider} pré-inscription{aValider > 1 ? 's' : ''} à
+      valider (onglet Équipes). Après le tirage, celles sorties de la liste d'attente seront
+      closes.
+    </button>
   );
 }

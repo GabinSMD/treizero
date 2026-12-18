@@ -296,15 +296,6 @@ export function registerPublicRoutes(
     'SELECT * FROM registrations WHERE org_id = ? AND concours_id = ? ORDER BY created_at',
   );
   const selectRegistration = db.prepare('SELECT * FROM registrations WHERE id = ? AND org_id = ?');
-  const deleteRegistration = db.prepare(
-    'DELETE FROM registrations WHERE id = ? AND org_id = ?',
-  );
-  const acceptRegistration = db.prepare(
-    "UPDATE registrations SET etat = 'validee', team_id = ? WHERE id = ? AND org_id = ?",
-  );
-  const deleteRegistrationSubs = db.prepare(
-    'DELETE FROM registration_subs WHERE registration_id = ?',
-  );
 
   /**
    * Une équipe se pré-inscrit depuis le lien public (avant le concours). Si le
@@ -421,8 +412,9 @@ export function registerPublicRoutes(
     if (!teamId || teamId.length > 64) return reply.code(400).send({ error: 'teamId invalide' });
     const row = selectRegistration.get(id, auth.orgId) as unknown as RegistrationRow | undefined;
     if (!row) return reply.code(404).send({ error: 'Pré-inscription introuvable' });
-    acceptRegistration.run(teamId, id, auth.orgId);
-    deleteRegistrationSubs.run(id);
+    if (!listeAttente.valider(auth.orgId, id, teamId)) {
+      return reply.code(409).send({ error: 'Cette pré-inscription n\'est pas à valider' });
+    }
     return { ok: true };
   });
 
@@ -437,15 +429,16 @@ export function registerPublicRoutes(
     return { ok: true };
   });
 
-  /** La table de marque refuse une pré-inscription : la place revient à la liste d'attente. */
+  /**
+   * La table de marque refuse une pré-inscription, ou la retire de la liste
+   * d'attente. La ligne est gardée, marquée refusée, pour que l'équipe le lise
+   * sur le lien public ; la place revient à la liste d'attente.
+   */
   app.delete('/api/registrations/:id', async (req, reply) => {
     const auth = authenticate(req);
     if (!auth) return reply.code(401).send({ error: 'Non authentifié' });
     const { id } = req.params as { id: string };
-    const row = selectRegistration.get(id, auth.orgId) as unknown as RegistrationRow | undefined;
-    deleteRegistration.run(id, auth.orgId);
-    deleteRegistrationSubs.run(id);
-    if (row) listeAttente.actualiser(auth.orgId, row.concours_id);
+    listeAttente.refuser(auth.orgId, id);
     return { ok: true };
   });
 }

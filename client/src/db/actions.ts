@@ -372,10 +372,36 @@ export async function addTeam(
   club?: string,
 ): Promise<string> {
   const id = crypto.randomUUID();
+  await creerEquipe(id, concoursId, players, club);
+  return id;
+}
+
+/**
+ * Crée l'équipe d'une pré-inscription en ligne, sous le même identifiant
+ * qu'elle : si elle existe déjà (second clic, autre tablette), rien n'est créé
+ * et la fonction rend `false` (#210).
+ */
+export function addTeamPreInscription(
+  registrationId: string,
+  concoursId: string,
+  players: Player[],
+  club?: string,
+): Promise<boolean> {
+  return creerEquipe(registrationId, concoursId, players, club);
+}
+
+/** `false` si une équipe porte déjà cet identifiant : elle est laissée telle quelle. */
+async function creerEquipe(
+  id: string,
+  concoursId: string,
+  players: Player[],
+  club?: string,
+): Promise<boolean> {
   // Lecture des dossards pris et écriture dans une même transaction : deux
   // inscriptions simultanées (lecteur de licences, deux onglets) prendraient
   // sinon le même dossard.
-  await db.transaction('rw', db.entities, async () => {
+  return db.transaction('rw', db.entities, async () => {
+    if (await getEntity('team', id)) return false;
     const teams = await listByConcours('team', concoursId);
     const concours = await getEntity('concours', concoursId);
     const number = numeroPremiereEquipe(
@@ -392,8 +418,8 @@ export async function addTeam(
       updatedAt: monotonicNow(),
     };
     await putEntity('team', team);
+    return true;
   });
-  return id;
 }
 
 /**

@@ -155,6 +155,13 @@ export function openDb(path: string): DatabaseSync {
   if (!regCols.includes('montee')) {
     db.exec('ALTER TABLE registrations ADD COLUMN montee INTEGER NOT NULL DEFAULT 0');
   }
+  // Adresses de notification devenues inutiles (#210) : celles d'avant la
+  // suppression automatique, ou d'un envoi interrompu par un redémarrage.
+  db.exec(`
+    DELETE FROM registration_subs WHERE registration_id IN (
+      SELECT id FROM registrations WHERE etat IN ('validee', 'close', 'refusee')
+    )
+  `);
   return db;
 }
 

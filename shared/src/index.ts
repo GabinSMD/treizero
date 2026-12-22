@@ -72,3 +72,4 @@ export * from './engine/saisieNombres';
 export * from './engine/effacementsAval';
 export * from './engine/defautsConcours';
 export * from './engine/annonces';
+export * from './engine/validationPreInscription';

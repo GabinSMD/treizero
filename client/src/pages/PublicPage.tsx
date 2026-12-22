@@ -350,7 +350,8 @@ function MesPreInscriptions({ token }: { token: string }) {
               {e.etat === 'close' && (
                 <span className="hint">
                   {' '}
-                  — liste d'attente close : le tirage a eu lieu sans qu'une place se libère.
+                  — liste d'attente close : le tirage a eu lieu et aucune place ne vous a été
+                  attribuée.
                 </span>
               )}
               {e.etat === 'liste_attente' && (

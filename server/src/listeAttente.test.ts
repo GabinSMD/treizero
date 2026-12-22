@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openDb } from './db.js';
 import {
   aPromouvoir,
@@ -277,7 +280,40 @@ describe('creerListeAttente (base en mémoire)', () => {
 
     assert.equal(t.liste.valider(ORG, 'r1', 't9'), true);
     assert.equal(t.etat('r1'), 'validee');
-    assert.equal(t.liste.valider(ORG, 'r1', 't9'), false);
+    // Réponse perdue : la tablette rejoue la même validation.
+    assert.equal(t.liste.valider(ORG, 'r1', 't9'), true);
+    assert.equal(t.liste.valider(ORG, 'r1', 'autre'), false);
+  });
+
+  it('supprime les adresses de notification après le dernier message, pas avant', async () => {
+    const t = monter();
+    const abonner = (id: string) =>
+      t.db
+        .prepare("INSERT INTO registration_subs VALUES (?, 'https://push.example/x', 'p', 'a', '2026-05-01')")
+        .run(id);
+    const abonnes = () =>
+      (
+        t.db
+          .prepare('SELECT registration_id AS id FROM registration_subs ORDER BY id')
+          .all() as { id: string }[]
+      ).map((r) => r.id);
+    t.equipe('t1');
+    t.preInscription('r1', 'a_valider', '2026-05-01T10:00:00Z');
+    t.preInscription('r2', 'liste_attente', '2026-05-01T10:00:01Z');
+    t.preInscription('r3', 'liste_attente', '2026-05-01T10:00:02Z');
+    ['r1', 'r2', 'r3'].forEach(abonner);
+
+    // r1 refusée, r2 monte : r2 garde son adresse pour la suite.
+    t.liste.refuser(ORG, 'r1');
+    assert.deepEqual(abonnes(), ['r1', 'r2', 'r3'], 'gardées tant que l envoi n est pas fini');
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(abonnes(), ['r2', 'r3']);
+
+    t.concours('poules', 2);
+    t.liste.actualiser(ORG, CID);
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(t.envois.map((e) => e.id), ['r1', 'r2', 'r2', 'r3']);
+    assert.deepEqual(abonnes(), []);
   });
 
   it('donne le vrai nombre de places prises quand le plafond est dépassé', () => {
@@ -287,5 +323,37 @@ describe('creerListeAttente (base en mémoire)', () => {
     t.preInscription('r1', 'liste_attente', '2026-05-01T10:00:01Z');
     t.liste.promouvoir(ORG, 'r1');
     assert.deepEqual(t.liste.capacite(ORG, CID), { occupees: 3, maxEquipes: 2 });
+  });
+});
+
+describe('openDb', () => {
+  it('supprime au démarrage les adresses des pré-inscriptions déjà traitées', () => {
+    const dossier = mkdtempSync(join(tmpdir(), 'treizero-'));
+    const chemin = join(dossier, 'test.sqlite');
+    try {
+      const avant = openDb(chemin);
+      avant.prepare("INSERT INTO orgs (id, name, created_at) VALUES ('o', 'Club', '2026-01-01')").run();
+      for (const etat of ['a_valider', 'liste_attente', 'validee', 'close', 'refusee']) {
+        avant
+          .prepare(
+            `INSERT INTO registrations (id, org_id, concours_id, players, club, created_at, etat)
+             VALUES (?, 'o', 'c', '[]', NULL, '2026-05-01', ?)`,
+          )
+          .run(etat, etat);
+        avant
+          .prepare("INSERT INTO registration_subs VALUES (?, 'https://push.example/x', 'p', 'a', '2026-05-01')")
+          .run(etat);
+      }
+      avant.close();
+
+      const apres = openDb(chemin);
+      const restantes = apres
+        .prepare('SELECT registration_id AS id FROM registration_subs ORDER BY id')
+        .all() as { id: string }[];
+      apres.close();
+      assert.deepEqual(restantes.map((r) => r.id), ['a_valider', 'liste_attente']);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
   });
 });

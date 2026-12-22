@@ -34,17 +34,17 @@ interface IncomingChange {
   deviceId: string;
 }
 
+function concoursIdDe(data: unknown): string | undefined {
+  const cid = (data as { concoursId?: unknown } | null | undefined)?.concoursId;
+  return typeof cid === 'string' ? cid : undefined;
+}
+
 /**
  * Réplication « local-first » : le client pousse ses modifications
  * (résolution dernier-écrivain-gagnant, départage par deviceId) et
  * récupère tout ce qui a changé depuis son curseur dans l'oplog de
  * son organisation. Idempotent : rejouer un push ne change rien.
  */
-function concoursIdDe(data: unknown): string | undefined {
-  const cid = (data as { concoursId?: unknown } | null | undefined)?.concoursId;
-  return typeof cid === 'string' ? cid : undefined;
-}
-
 export function registerSyncRoutes(
   app: FastifyInstance,
   db: DatabaseSync,

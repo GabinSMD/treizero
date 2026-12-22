@@ -50,7 +50,7 @@ describe('routes des pré-inscriptions', () => {
     assert.equal(a.etat, 'liste_attente');
   });
 
-  it('POST accept valide une pré-inscription à valider, une seule fois', async () => {
+  it('POST accept valide une pré-inscription à valider, pour une seule équipe', async () => {
     const { app, inscrire } = await monter();
     const a = await inscrire('A');
     const ok = await app.inject({
@@ -64,7 +64,13 @@ describe('routes des pré-inscriptions', () => {
       url: `/api/registrations/${a.id}/accept`,
       payload: { teamId: 't1' },
     });
-    assert.equal(deux.statusCode, 409);
+    assert.equal(deux.statusCode, 200, 'même équipe : validation rejouée');
+    const autre = await app.inject({
+      method: 'POST',
+      url: `/api/registrations/${a.id}/accept`,
+      payload: { teamId: 't2' },
+    });
+    assert.equal(autre.statusCode, 409);
   });
 
   it('une pré-inscription refusée se lit « refusee » sur le lien public', async () => {

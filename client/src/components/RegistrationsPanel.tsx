@@ -1,8 +1,9 @@
 import { ArrowUp, Check, Hourglass, PenLine } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import type { Concours, Player } from '@shared';
-import { addTeam } from '../db/actions';
-import { api } from '../lib/api';
+import { validerPreInscription, type Concours, type Player } from '@shared';
+import { addTeamPreInscription } from '../db/actions';
+import { softDeleteEntity } from '../db/repo';
+import { api, postJson } from '../lib/api';
 import { getSession } from '../lib/session';
 
 interface Registration {
@@ -34,6 +35,7 @@ export function RegistrationsPanel({ concours }: { concours: Concours }) {
   const guest = getSession()?.guest === true;
   const [data, setData] = useState<RegistrationsResponse | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (guest || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
@@ -54,7 +56,8 @@ export function RegistrationsPanel({ concours }: { concours: Concours }) {
   }, [refresh]);
 
   const regs = data?.registrations ?? [];
-  if (guest || regs.length === 0) return null;
+  // Le message d'erreur reste lisible même si la liste vient de se vider.
+  if (guest || (regs.length === 0 && !erreur)) return null;
 
   const aValider = regs.filter((r) => r.etat !== 'liste_attente');
   const attente = regs
@@ -63,21 +66,29 @@ export function RegistrationsPanel({ concours }: { concours: Concours }) {
 
   const agir = async (r: Registration, action: () => Promise<unknown>) => {
     setBusy(r.id);
+    setErreur(null);
     try {
       await action();
-      await refresh();
-    } finally {
-      setBusy(null);
+    } catch (err) {
+      setErreur(
+        // `fetch` échoue avec un TypeError quand le serveur est injoignable.
+        err instanceof Error && !(err instanceof TypeError)
+          ? err.message
+          : 'Le serveur ne répond pas. Vérifiez la connexion, puis réessayez.',
+      );
     }
+    await refresh();
+    setBusy(null);
   };
 
   const accept = (r: Registration) =>
     agir(r, async () => {
-      const teamId = await addTeam(concours.id, r.players, r.club);
-      await api(`/api/registrations/${r.id}/accept`, {
-        method: 'POST',
-        body: JSON.stringify({ teamId }),
+      const res = await validerPreInscription({
+        creerEquipe: () => addTeamPreInscription(r.id, concours.id, r.players, r.club),
+        accepter: () => postJson(`/api/registrations/${r.id}/accept`, { teamId: r.id }),
+        retirerEquipe: () => softDeleteEntity('team', r.id),
       });
+      if (!res.ok) setErreur(res.message);
     });
 
   const reject = (r: Registration) => {
@@ -117,6 +128,11 @@ export function RegistrationsPanel({ concours }: { concours: Concours }) {
           </span>
         )}
       </h3>
+      {erreur && (
+        <p className="form-error" role="alert">
+          {erreur}
+        </p>
+      )}
       {aValider.length > 0 && (
         <ul>
           {aValider.map((r) => (

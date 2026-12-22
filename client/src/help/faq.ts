@@ -127,6 +127,7 @@ export const FAQ: FaqEntry[] = [
       'Onglet « Équipes », panneau « Pré-inscriptions en ligne » : « Faire monter » fait passer une équipe en attente à la main, même si le concours est complet.',
       'Une pré-inscription refusée (ou retirée de la liste d\'attente) s\'affiche « refusée » sur le téléphone de l\'équipe, qui est prévenue si elle l\'a demandé.',
       'Au tirage, la liste d\'attente est close : les équipes restantes en sont informées, y compris une équipe sortie de la liste mais pas encore validée. Avant le tirage, un bandeau rappelle les pré-inscriptions à valider.',
+      'Si vous annulez le tirage, les pré-inscriptions closes ne reviennent pas dans la liste d\'attente : saisissez l\'équipe à la table de marque, ou demandez-lui de se pré-inscrire à nouveau.',
     ],
     note: 'Les équipes saisies directement à la table de marque comptent aussi dans le nombre d\'équipes.',
   },

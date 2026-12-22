@@ -137,7 +137,9 @@ export interface ListeAttente {
   refuser(orgId: string, registrationId: string): boolean;
   /**
    * La table de marque a validé une pré-inscription : `teamId` est l'équipe
-   * créée sur la tablette. `false` si elle n'était pas à valider.
+   * créée sur la tablette. `false` si elle n'était pas à valider. Rejouer la
+   * même validation (même `teamId`) réussit : la tablette réessaie quand la
+   * première réponse s'est perdue.
    */
   valider(orgId: string, registrationId: string, teamId: string): boolean;
 }
@@ -196,14 +198,26 @@ export function creerListeAttente(
     return share ? `/p/${share.token}` : '/';
   };
 
-  const envoyer = (registrationId: string, message: MessagePush) => {
-    notifier(registrationId, message).catch(() => {
+  const envoyer = async (registrationId: string, message: MessagePush): Promise<void> => {
+    try {
+      await notifier(registrationId, message);
+    } catch {
       // Une notification perdue ne doit pas faire échouer la requête.
-    });
+    }
+  };
+
+  /** Dernier message d'une pré-inscription : les adresses de notification ne servent plus. */
+  const envoyerDernier = async (registrationId: string, message: MessagePush): Promise<void> => {
+    await envoyer(registrationId, message);
+    try {
+      deleteSubs.run(registrationId);
+    } catch {
+      // Base fermée entre-temps : `openDb` les supprime au démarrage suivant.
+    }
   };
 
   const prevenirMontee = (orgId: string, concoursId: string, nom: string, id: string) =>
-    envoyer(id, {
+    void envoyer(id, {
       title: 'Une place s\'est libérée',
       body: `${nom} : votre équipe sort de la liste d'attente. La table de marque va valider votre inscription.`,
       url: lienPublic(orgId, concoursId),
@@ -244,7 +258,7 @@ export function creerListeAttente(
         for (const r of rows) {
           if (!enJeu(r)) continue;
           if (setEtat.run('close', r.id, orgId, r.etat).changes === 0) continue;
-          envoyer(r.id, {
+          void envoyerDernier(r.id, {
             title: 'Liste d\'attente close',
             body: `${nom} : le tirage a eu lieu et aucune place ne vous a été attribuée. Merci de votre intérêt.`,
             url: lienPublic(orgId, concoursId),
@@ -274,7 +288,7 @@ export function creerListeAttente(
       if (!row || (row.etat !== 'a_valider' && row.etat !== 'liste_attente')) return false;
       if (setEtat.run('refusee', row.id, orgId, row.etat).changes === 0) return false;
       const nom = lireConcours(orgId, row.concours_id)?.name ?? 'Concours';
-      envoyer(row.id, {
+      void envoyerDernier(row.id, {
         title: 'Pré-inscription refusée',
         body: `${nom} : l'organisateur n'a pas retenu votre pré-inscription.`,
         url: lienPublic(orgId, row.concours_id),
@@ -284,7 +298,10 @@ export function creerListeAttente(
     },
 
     valider(orgId, registrationId, teamId) {
-      if (setValidee.run(teamId, registrationId, orgId).changes === 0) return false;
+      if (setValidee.run(teamId, registrationId, orgId).changes === 0) {
+        const row = selectRow.get(registrationId, orgId) as unknown as RegistrationRow | undefined;
+        return row?.etat === 'validee' && row.team_id === teamId;
+      }
       deleteSubs.run(registrationId);
       return true;
     },

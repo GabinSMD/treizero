@@ -143,6 +143,10 @@ export function registerPushRoutes(
       | RegistrationRow
       | undefined;
     if (!reg) return reply.code(404).send({ error: 'Pré-inscription introuvable' });
+    // Plus aucun message ne partira : ne pas garder une adresse pour rien.
+    if (reg.etat !== 'a_valider' && reg.etat !== 'liste_attente') {
+      return reply.code(409).send({ error: 'Cette pré-inscription est déjà traitée' });
+    }
 
     const body = (req.body ?? {}) as {
       subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } };

@@ -73,3 +73,4 @@ export * from './engine/effacementsAval';
 export * from './engine/defautsConcours';
 export * from './engine/annonces';
 export * from './engine/validationPreInscription';
+export * from './engine/repriseAdresse';

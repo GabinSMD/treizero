@@ -16,40 +16,7 @@ import { useEffect, useState } from 'react';
 import { BouleLogo, LogoTreizero } from '../components/BouleLogo';
 import { JOURNAL } from '../help/nouveautes';
 import { ROADMAP, lienIssue } from '../help/roadmap';
-import { appIsElsewhere, appUrl } from '../lib/appUrl';
 import '../landing.css';
-
-/**
- * Données locales laissées par l'application à l'époque où elle vivait sur ce
- * nom de domaine. Elles appartiennent à cette origine : le navigateur ne les
- * donnera jamais à l'application déménagée, et le dire vaut mieux que de
- * laisser quelqu'un croire ses concours perdus.
- */
-function aUneAncienneInstallation(): boolean {
-  if (!appIsElsewhere()) return false;
-  try {
-    return window.localStorage.getItem('petanque.session') !== null;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Vrai si un service worker contrôle encore cette origine — donc si
- * l'application y est toujours ouvrable depuis son cache.
- *
- * C'est ce qui rend l'échappatoire `?ancienne=1` proposable : sans elle, un
- * utilisateur en mode invité n'aurait plus aucun moyen d'atteindre ses concours
- * pour les exporter, alors qu'ils sont encore dans ce navigateur.
- */
-function useAncienneVersionDisponible(): boolean {
-  const [dispo, setDispo] = useState(false);
-  useEffect(() => {
-    if (!appIsElsewhere()) return;
-    setDispo(navigator.serviceWorker?.controller != null);
-  }, []);
-  return dispo;
-}
 
 /**
  * Révélation au défilement.
@@ -407,12 +374,9 @@ function Capture({
  * Page vitrine servie aux visiteurs.
  *
  * Elle vit hors du `Layout` applicatif (pas d’en-tête de synchronisation, pas
- * d’assistant) et porte sa propre en-tête. Sur un déploiement à deux noms de
- * domaine, elle est un document à part entière (`vitrine.html`).
+ * d’assistant) et porte sa propre en-tête.
  */
 export function LandingPage() {
-  const demenage = aUneAncienneInstallation();
-  const ancienneVersion = useAncienneVersionDisponible();
   const [anime] = useState(animationsPossibles);
   useRevelation(anime);
 
@@ -432,10 +396,10 @@ export function LandingPage() {
             <a href="#questions">Questions</a>
           </nav>
           <div className="lp-header-cta">
-            <a className="btn btn-sm" href={appUrl('/login')}>
+            <a className="btn btn-sm" href="/login">
               Se connecter
             </a>
-            <a className="btn btn-primary btn-sm" href={appUrl('/login?mode=inscription')}>
+            <a className="btn btn-primary btn-sm" href="/login?mode=inscription">
               Créer un compte
             </a>
           </div>
@@ -443,26 +407,6 @@ export function LandingPage() {
       </header>
 
       <main>
-        {demenage && (
-          <div className="lp-moved" role="status">
-            <div className="lp-container">
-              <strong>L’application a déménagé.</strong> Cet appareil garde des données
-              de l’époque où elle était à cette adresse ; elles restent attachées à
-              celle-ci. Vos concours <strong>synchronisés</strong> vous attendent à la
-              nouvelle adresse dès votre connexion. Ceux créés en mode invité, jamais
-              envoyés au serveur, sont à exporter depuis l’ancienne installation avant
-              de la quitter.{' '}
-              <a href={appUrl('/login')}>Aller à l’application</a>
-              {ancienneVersion && (
-                <>
-                  {' · '}
-                  <a href="?ancienne=1">Rouvrir l’ancienne version pour exporter</a>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
         <section className="lp-hero">
           <div className="lp-container lp-hero-inner">
             <h1>Vos concours de pétanque, même sans réseau.</h1>
@@ -472,10 +416,10 @@ export function LandingPage() {
             <div className="lp-cta">
               {/* L'essai d'abord : la démonstration convainc mieux qu'un formulaire,
                   et les concours créés en invité se rattachent ensuite au compte. */}
-              <a className="btn btn-primary lp-btn-lg" href={appUrl('/login?demo=1')}>
+              <a className="btn btn-primary lp-btn-lg" href="/login?demo=1">
                 Essayer la démo
               </a>
-              <a className="btn lp-btn-lg" href={appUrl('/login?mode=inscription')}>
+              <a className="btn lp-btn-lg" href="/login?mode=inscription">
                 Créer un compte club
               </a>
             </div>
@@ -767,10 +711,10 @@ export function LandingPage() {
               vôtre au même endroit.
             </p>
             <div className="lp-cta lp-cta-center" data-revele>
-              <a className="btn btn-primary lp-btn-lg" href={appUrl('/login?demo=1')}>
+              <a className="btn btn-primary lp-btn-lg" href="/login?demo=1">
                 Essayer la démo
               </a>
-              <a className="btn lp-btn-lg lp-btn-invert" href={appUrl('/login?mode=inscription')}>
+              <a className="btn lp-btn-lg lp-btn-invert" href="/login?mode=inscription">
                 Créer un compte club
               </a>
             </div>
@@ -790,9 +734,9 @@ export function LandingPage() {
             appartiennent à leurs titulaires.
           </p>
           <nav className="lp-footer-links" aria-label="Liens">
-            <a href={appUrl('/login')}>Se connecter</a>
-            <a href={appUrl('/login?mode=inscription')}>Créer un compte club</a>
-            <a href={appUrl('/login?demo=1')}>Essayer la démo</a>
+            <a href="/login">Se connecter</a>
+            <a href="/login?mode=inscription">Créer un compte club</a>
+            <a href="/login?demo=1">Essayer la démo</a>
           </nav>
         </div>
       </footer>

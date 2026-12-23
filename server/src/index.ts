@@ -21,18 +21,6 @@ const DATA_DIR = resolve(process.env.DATA_DIR ?? join(__dirname, '..', 'data'));
 const DB_PATH = process.env.DB_PATH ?? join(DATA_DIR, 'petanque.sqlite');
 const CLIENT_DIST = resolve(__dirname, '..', '..', 'client', 'dist');
 
-/**
- * Déploiement à deux noms de domaine : la vitrine sur un nom, l'application
- * sur un autre (`VITRINE_HOST=petanque.exemple.fr`,
- * `APP_ORIGIN=https://app.petanque.exemple.fr`).
- *
- * Les deux noms arrivent sur ce même serveur ; c'est l'en-tête Host qui décide
- * du document servi. Laisser `VITRINE_HOST` vide garde le comportement d'un
- * déploiement à un seul nom : tout est l'application.
- */
-const VITRINE_HOST = (process.env.VITRINE_HOST ?? '').trim().toLowerCase();
-const APP_ORIGIN = (process.env.APP_ORIGIN ?? '').trim().replace(/\/+$/, '');
-
 const db = openDb(DB_PATH);
 
 /** Secret JWT : variable d'environnement, sinon généré et conservé sur disque. */
@@ -238,67 +226,13 @@ if (existsSync(CLIENT_DIST)) {
   // client est servi sans redémarrage du serveur.
   await app.register(fastifyStatic, { root: CLIENT_DIST, wildcard: true });
 
-  if (VITRINE_HOST) {
-    if (!APP_ORIGIN) {
-      app.log.warn(
-        'VITRINE_HOST est défini sans APP_ORIGIN : les chemins de l\'application ' +
-          'ne peuvent pas être redirigés depuis la vitrine.',
-      );
-    }
-
-    /** Ce que la page vitrine a besoin de servir elle-même. */
-    const VITRINE_ASSETS = /^\/(assets|vitrine)\//;
-    const VITRINE_FILES = new Set([
-      '/favicon.svg',
-      '/apple-touch-icon.png',
-      '/robots.txt',
-      // Importé par le service worker de transition, et cible des notifications
-      // qu'il continue d'afficher.
-      '/push-sw.js',
-      '/pwa-192.png',
-    ]);
-
-    app.addHook('onRequest', async (req, reply) => {
-      const host = (req.hostname ?? '').toLowerCase().split(':')[0];
-      if (host !== VITRINE_HOST) return;
-
-      const path = req.url.split('?')[0] ?? '/';
-
-      // L'API reste servie sous les deux noms. Un appareil installé depuis
-      // l'ancienne adresse garde ainsi une synchronisation qui fonctionne ; le
-      // rediriger casserait ses requêtes POST, qu'une redirection dégrade.
-      if (path.startsWith('/api/')) return;
-
-      // Le service worker de transition, servi à la place de celui de
-      // l'application. Il DOIT répondre 200 sans redirection : la mise à jour
-      // d'un service worker échoue sur une redirection, et un appareil resté
-      // ici ne recevrait plus jamais aucun code neuf. C'est le seul canal qui
-      // reste vers ces appareils — voir client/public/vitrine-sw.js.
-      // (Le `cache-control: max-age=0` du service de fichiers statiques suffit :
-      // l'algorithme de mise à jour d'un service worker contourne de toute façon
-      // le cache HTTP pour un script de moins de 24 h.)
-      if (path === '/sw.js') {
-        return reply.sendFile('vitrine-sw.js');
-      }
-
-      if (path === '/' || path === '/vitrine.html') {
-        return reply.sendFile('vitrine.html');
-      }
-      if (VITRINE_ASSETS.test(path) || VITRINE_FILES.has(path)) return;
-
-      // Tout le reste appartient à l'application : liens publics distribués aux
-      // équipes, QR codes affichés au boulodrome, favoris.
-      if (APP_ORIGIN) {
-        return reply.redirect(`${APP_ORIGIN}${req.url}`, 301);
-      }
-    });
-  }
-
   app.setNotFoundHandler((req, reply) => {
     if (req.url.startsWith('/api/') || req.method !== 'GET') {
       return reply.code(404).send({ error: 'Introuvable' });
     }
-    return reply.sendFile('index.html');
+    // Seule la page d'accueil (« / ») est à référencer : un lien public de
+    // concours n'a d'intérêt que le jour où il se joue.
+    return reply.header('x-robots-tag', 'noindex, nofollow').sendFile('index.html');
   });
 } else {
   app.log.warn(`Client non construit (${CLIENT_DIST} absent) — API seule.`);

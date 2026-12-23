@@ -30,36 +30,26 @@ function commitCourt(): string {
 }
 
 /**
- * Deux retouches sur le seul document de la vitrine, après le plugin PWA :
- *
- * - retirer le lien vers le manifeste, que le plugin injecte dans tous les
- *   documents : sans lui, le navigateur ne proposera pas d'« installer » une
- *   page de présentation comme si c'était l'application ;
- * - rendre absolues les adresses Open Graph quand `VITE_SITE_ORIGIN` est
- *   fournie, les aperçus de lien n'acceptant pas de chemin relatif.
+ * Les adresses absolues de la page d'accueil, quand `VITE_SITE_ORIGIN` est
+ * fournie : les aperçus de lien n'acceptent pas de chemin relatif, et l'adresse
+ * officielle évite qu'un moteur de recherche retienne l'ancienne.
  */
-function vitrineHtml(): Plugin {
-  const site = (process.env.VITE_SITE_ORIGIN ?? '').replace(/\/+$/, '');
+function adressesAbsolues(): Plugin {
+  let site = '';
   return {
-    name: 'petanque-vitrine-html',
-    enforce: 'post',
-    transformIndexHtml: {
-      order: 'post',
-      handler(html, ctx) {
-        if (!ctx.filename.endsWith('vitrine.html')) return html;
-        let out = html.replace(/\s*<link rel="manifest"[^>]*>/g, '');
-        if (site) {
-          out = out.replace(
-            /(<meta property="og:image" content=")(\/[^"]*)(")/,
-            `$1${site}$2$3`,
-          );
-          out = out.replace(
-            '<meta property="og:type"',
-            `<meta property="og:url" content="${site}/" />\n    <meta property="og:type"`,
-          );
-        }
-        return out;
-      },
+    name: 'petanque-adresses-absolues',
+    // `client/.env.production` n'est pas dans `process.env` : c'est Vite qui le lit.
+    configResolved(config) {
+      site = String(config.env.VITE_SITE_ORIGIN ?? '').replace(/\/+$/, '');
+    },
+    transformIndexHtml(html, ctx) {
+      if (!site || !ctx.filename.endsWith('index.html')) return html;
+      return html
+        .replace(/(<meta property="og:image" content=")(\/[^"]*")/, `$1${site}$2`)
+        .replace(
+          '<meta property="og:type"',
+          `<link rel="canonical" href="${site}/" />\n    <meta property="og:url" content="${site}/" />\n    <meta property="og:type"`,
+        );
     },
   };
 }
@@ -74,9 +64,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // `main.tsx` appelle `registerSW` lui-même : rien à injecter dans les
-      // documents. Surtout pas dans `vitrine.html`, qui ne doit installer aucun
-      // service worker — la page vitrine ne crée rien sur son origine.
+      // `main.tsx` appelle `registerSW` lui-même : rien à injecter.
       injectRegister: null,
       includeAssets: ['favicon.svg'],
       manifest: {
@@ -120,14 +108,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // La vitrine est une page publique en ligne : la précacher dans
-        // l'application n'aurait aucun usage hors connexion. Le service worker
-        // de transition, lui, n'a rien à faire dans le précache de celui qu'il
-        // est censé remplacer.
-        globIgnores: ['**/vitrine.html', '**/vitrine-sw.js'],
+        // Page de passage ouverte par l'ancienne adresse, toujours en ligne.
+        globIgnores: ['**/reprise.html'],
         importScripts: ['push-sw.js'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/reprise\.html$/],
         runtimeCaching: [
           {
             urlPattern: /^\/api\//,
@@ -136,8 +121,7 @@ export default defineConfig({
         ]
       }
     }),
-    // Après VitePWA : c'est lui qui injecte le lien vers le manifeste.
-    vitrineHtml()
+    adressesAbsolues()
   ],
   resolve: {
     alias: {
@@ -146,11 +130,10 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      // Deux documents : l'application, et la vitrine servie sur son propre nom
-      // de domaine (voir la sélection par en-tête Host côté serveur).
+      // L'application, et la page qui reçoit les données de l'ancienne adresse.
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
-        vitrine: fileURLToPath(new URL('vitrine.html', import.meta.url))
+        reprise: fileURLToPath(new URL('reprise.html', import.meta.url))
       }
     }
   },

@@ -6,23 +6,16 @@
 # ports 80 et 443 soient ouverts (pare-feu cloud Oracle + iptables) et que
 # les domaines pointent vers l'IP publique de la VM.
 #
-# ---------------------------------------------------------------------------
-# Un seul nom de domaine (le plus simple) : tout est l'application.
-# ---------------------------------------------------------------------------
-
 monclub.duckdns.org {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8787
 }
 
 # ---------------------------------------------------------------------------
-# Deux noms de domaine : la vitrine sur le domaine principal, l'application
-# sur `app.`. Les deux arrivent sur le même serveur — c'est lui qui choisit
-# le document d'après l'en-tête Host (VITRINE_HOST / APP_ORIGIN, voir
-# deploy/petanque.service et docs/DEPLOIEMENT.md). Caddy n'a rien à trier :
-# une seule entrée pour les deux noms suffit.
+# Après un changement de nom : l'ancien nom reste servi, par les mêmes
+# fichiers, pour que les appareils emportent leurs données (docs/DEPLOIEMENT.md).
 #
-# petanque.exemple.fr, app.petanque.exemple.fr {
+# treizero.exemple.fr, ancien.exemple.fr {
 # 	encode zstd gzip
 # 	reverse_proxy 127.0.0.1:8787
 # }

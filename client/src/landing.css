@@ -125,21 +125,6 @@
 
 /* ------------------------- Bandeau de déménagement ------------------------ */
 
-.lp-moved {
-  background: var(--lp-avis-fond);
-  border-bottom: 1px solid var(--lp-avis-bord);
-  color: var(--lp-avis-texte);
-  padding: 0.75rem 0;
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-
-.lp-moved a {
-  color: var(--accent);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 /* --------------------------------- Hero --------------------------------- */
 
 .lp-hero {

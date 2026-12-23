@@ -1,56 +1,42 @@
 /**
- * Adresse de l'application, vue depuis la page vitrine.
+ * Les adresses de l'application.
  *
- * La vitrine peut être servie sur un autre nom de domaine que l'application
- * (`petanque.exemple.fr` pour la présentation, `app.petanque.exemple.fr` pour
- * l'application). Dans ce cas `VITE_APP_ORIGIN` porte l'origine de
- * l'application au moment du build, et les liens de la vitrine sont absolus.
+ * Une seule adresse sert tout : la présentation pour un visiteur, le tableau
+ * de bord pour un utilisateur connecté. Quand l'application a changé de nom,
+ * l'ancien reste servi — par les mêmes fichiers — le temps que les appareils
+ * suivent : `VITE_SITE_ORIGIN` porte l'adresse actuelle, `VITE_ANCIENNE_ORIGINE`
+ * celle qu'elle a quittée.
  *
- * Vide en développement et sur un déploiement à un seul nom de domaine : les
- * liens restent relatifs, rien ne change.
+ * Vides en développement et sur un déploiement qui n'a jamais déménagé : rien
+ * ne change.
  */
-const APP_ORIGIN = ((import.meta.env.VITE_APP_ORIGIN as string | undefined) ?? '').replace(
-  /\/+$/,
-  '',
+const origine = (valeur: string | undefined) => (valeur ?? '').trim().replace(/\/+$/, '');
+
+export const SITE_ORIGIN = origine(import.meta.env.VITE_SITE_ORIGIN as string | undefined);
+export const ANCIENNE_ORIGINE = origine(
+  import.meta.env.VITE_ANCIENNE_ORIGINE as string | undefined,
 );
 
-/** Origine de la page vitrine, pour y revenir depuis l'application. */
-const SITE_ORIGIN = ((import.meta.env.VITE_SITE_ORIGIN as string | undefined) ?? '').replace(
-  /\/+$/,
-  '',
-);
-
-/** Lien vers un chemin de l'application (absolu si elle est ailleurs). */
-export function appUrl(path: string): string {
-  return `${APP_ORIGIN}${path}`;
+/** Vrai si cette page est ouverte à l'adresse que l'application a quittée. */
+export function aAncienneAdresse(): boolean {
+  return SITE_ORIGIN !== '' && window.location.origin === ANCIENNE_ORIGINE;
 }
 
-/** Lien vers la page de présentation, où qu'elle soit servie. */
-export function siteUrl(): string {
-  return SITE_ORIGIN || '/';
+/** Origine à écrire dans un lien ou un QR code à distribuer. */
+export function origineAPartager(): string {
+  return SITE_ORIGIN || window.location.origin;
 }
 
 /**
- * Vrai si la présentation est un site à part, sur son propre nom de domaine.
+ * Le même écran, à l'adresse actuelle.
  *
- * C'est ce qui décide de ce que l'application fait de sa racine quand personne
- * n'est connecté : s'il existe une vitrine ailleurs, elle y accueille déjà les
- * visiteurs, et l'application n'a plus qu'à demander de se connecter. Sur un
- * déploiement à un seul nom de domaine, en revanche, la racine reste le seul
- * endroit où présenter le logiciel.
+ * On passe par la racine (`/?aller=…`) et jamais par le chemin lui-même :
+ * l'adresse actuelle a longtemps redirigé ses chemins vers l'ancienne, avec
+ * des redirections permanentes que les navigateurs gardent en mémoire. Y aller
+ * directement ferait tourner ces appareils en rond.
  */
-export function vitrineSeparee(): boolean {
-  return APP_ORIGIN !== '';
-}
-
-/**
- * Vrai si l'application est servie sur une autre origine que la page courante.
- *
- * Sert à prévenir un visiteur dont l'appareil garde des données locales de
- * l'époque où l'application vivait ici : ces données appartiennent à cette
- * origine et ne suivront pas le déménagement.
- */
-export function appIsElsewhere(): boolean {
-  if (!APP_ORIGIN || typeof window === 'undefined') return false;
-  return APP_ORIGIN !== window.location.origin;
+export function adresseActuelle(chemin: string): string {
+  return chemin === '/'
+    ? `${SITE_ORIGIN}/`
+    : `${SITE_ORIGIN}/?aller=${encodeURIComponent(chemin)}`;
 }

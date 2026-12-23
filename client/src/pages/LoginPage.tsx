@@ -2,7 +2,6 @@ import { Rocket } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LogoTreizero } from '../components/BouleLogo';
-import { siteUrl } from '../lib/appUrl';
 import {
   adoptLocalDataForNewOrg,
   compterEnAttente,
@@ -282,7 +281,7 @@ export function LoginPage() {
           </>
         )}
 
-        <a className="login-retour" href={siteUrl()}>
+        <a className="login-retour" href="/">
           ← Découvrir l’application
         </a>
 

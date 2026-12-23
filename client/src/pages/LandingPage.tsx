@@ -472,17 +472,17 @@ export function LandingPage() {
             <div className="lp-cta">
               {/* L'essai d'abord : la démonstration convainc mieux qu'un formulaire,
                   et les concours créés en invité se rattachent ensuite au compte. */}
-              <a className="btn btn-primary lp-btn-lg" href={appUrl('/login?invite=1')}>
-                Essayer sans compte
+              <a className="btn btn-primary lp-btn-lg" href={appUrl('/login?demo=1')}>
+                Essayer la démo
               </a>
               <a className="btn lp-btn-lg" href={appUrl('/login?mode=inscription')}>
                 Créer un compte club
               </a>
             </div>
             <p className="lp-cta-note">
-              Le mode invité ouvre l’application <strong>immédiatement</strong>, sans
-              formulaire. Rien à installer : elle s’ouvre dans le navigateur, sur
-              l’ordinateur de la table de marque comme sur la tablette du terrain.
+              Un concours d’exemple s’ouvre <strong>immédiatement</strong>, sans compte
+              et sur votre appareil seulement. Rien à installer : tout se passe dans le
+              navigateur, sur l’ordinateur comme sur la tablette du terrain.
             </p>
           </div>
           <div className="lp-container">
@@ -762,13 +762,13 @@ export function LandingPage() {
           <div className="lp-container">
             <h2 data-revele>Essayez-la sur votre prochain concours</h2>
             <p data-revele>
-              Le mode invité ouvre l’application tout de suite, sans compte et sans
-              engagement. Un concours d’exemple est fourni pour s’entraîner sans
-              risque.
+              Un concours d’exemple s’ouvre tout de suite, sans compte et sans
+              engagement, pour s’entraîner sans risque. Vous pouvez ensuite créer le
+              vôtre au même endroit.
             </p>
             <div className="lp-cta lp-cta-center" data-revele>
-              <a className="btn btn-primary lp-btn-lg" href={appUrl('/login?invite=1')}>
-                Essayer sans compte
+              <a className="btn btn-primary lp-btn-lg" href={appUrl('/login?demo=1')}>
+                Essayer la démo
               </a>
               <a className="btn lp-btn-lg lp-btn-invert" href={appUrl('/login?mode=inscription')}>
                 Créer un compte club
@@ -792,7 +792,7 @@ export function LandingPage() {
           <nav className="lp-footer-links" aria-label="Liens">
             <a href={appUrl('/login')}>Se connecter</a>
             <a href={appUrl('/login?mode=inscription')}>Créer un compte club</a>
-            <a href={appUrl('/login?invite=1')}>Essayer sans compte</a>
+            <a href={appUrl('/login?demo=1')}>Essayer la démo</a>
           </nav>
         </div>
       </footer>

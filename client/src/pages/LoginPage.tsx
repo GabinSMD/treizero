@@ -12,6 +12,8 @@ import {
   wipeLocalData,
 } from '../db/local';
 import { decisionChangementOrg } from '@shared';
+import { markWelcomeDone } from '../components/WelcomeModal';
+import { ouvrirDemoConcours } from '../db/actions';
 import { postJson } from '../lib/api';
 import {
   GUEST_ORG_ID,
@@ -54,16 +56,24 @@ export function LoginPage() {
    * Seulement en l'absence de session : arriver ainsi alors qu'un compte est
    * ouvert ne doit pas effacer ses données sur un simple paramètre d'adresse —
    * dans ce cas le bouton reste là, avec sa demande de confirmation.
+   *
+   * « Essayer la démo » fait de même puis ouvre le concours d'exemple ; un
+   * invité qui revient par ce lien garde ses données et retrouve le sien.
    */
+  const demo = params.get('demo') === '1';
   const [ouvertureInvite, setOuvertureInvite] = useState(
-    params.get('invite') === '1' && !existing,
+    demo ? !existing || existing.guest === true : params.get('invite') === '1' && !existing,
   );
   const inviteLance = useRef(false);
 
   useEffect(() => {
     if (!ouvertureInvite || inviteLance.current) return;
     inviteLance.current = true;
-    void startGuest().then(() => setOuvertureInvite(false));
+    const ouvrir = demo && existing?.guest ? ouvrirDemo() : startGuest();
+    // En cas d'échec, l'écran de connexion plutôt qu'une attente sans fin.
+    void ouvrir
+      .catch(() => setError('Impossible d\'ouvrir la démo sur cet appareil.'))
+      .finally(() => setOuvertureInvite(false));
   }, [ouvertureInvite]);
 
   const submit = async (e: FormEvent) => {
@@ -136,7 +146,9 @@ export function LoginPage() {
               <LogoTreizero />
             </h1>
           </div>
-          <p className="login-tagline">Ouverture du mode invité…</p>
+          <p className="login-tagline">
+            {demo ? 'Ouverture de la démo…' : 'Ouverture du mode invité…'}
+          </p>
         </div>
       </div>
     );
@@ -307,6 +319,13 @@ export function LoginPage() {
     await setMeta('orgId', GUEST_ORG_ID);
     startGuestSession();
     void syncNow(); // met immédiatement le badge en « Mode invité »
+    if (demo) return ouvrirDemo();
     navigate('/', { replace: true });
+  }
+
+  async function ouvrirDemo(): Promise<void> {
+    const id = await ouvrirDemoConcours();
+    markWelcomeDone(); // la démo tient lieu d'accueil
+    navigate(`/concours/${id}`, { replace: true });
   }
 }

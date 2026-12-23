@@ -34,6 +34,20 @@ import type { Nouveaute } from '@shared';
  */
 export const JOURNAL: Nouveaute<LucideIcon>[] = [
   {
+    version: '0.7.0',
+    date: '2026-12-24',
+    items: [
+      {
+        icone: Compass,
+        titre: 'Une seule adresse',
+        texte:
+          'La présentation et l\'application partagent maintenant la même adresse. Vos ' +
+          'concours vous ont suivi tout seuls, et les anciens liens et QR codes marchent ' +
+          'encore. Si l\'application était sur votre écran d\'accueil, ajoutez-la de nouveau.',
+      },
+    ],
+  },
+  {
     version: '0.6.1',
     date: '2026-11-16',
     items: [

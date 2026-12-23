@@ -2,7 +2,7 @@ import { Smartphone, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSession } from '../db/hooks';
-import { appIsElsewhere } from '../lib/appUrl';
+import { aAncienneAdresse } from '../lib/appUrl';
 
 /** Événement d'installation PWA (non typé par la lib DOM standard). */
 interface BeforeInstallPromptEvent extends Event {
@@ -43,7 +43,7 @@ export function InstallPrompt() {
   const session = useSession();
   const hiddenRoute =
     !session ||
-    appIsElsewhere() ||
+    aAncienneAdresse() ||
     pathname.includes('/affichage') ||
     pathname.includes('/imprimer');
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);

@@ -9,12 +9,8 @@
     <meta name="theme-color" content="#1d3d9c" />
     <meta
       name="description"
-      content="Gestion de concours de pétanque : poules, tableaux, consolante, tir de précision — fonctionne sans connexion."
+      content="Gérez votre concours de pétanque de l'inscription au palmarès : poules FFPJP, barrages, cadrage, tableaux, consolante, scores, affichage sur écran. Tout fonctionne au boulodrome, sans connexion."
     />
-    <!-- L'application n'a rien à faire dans un moteur de recherche : c'est la
-         page vitrine (vitrine.html) qui est référencée, et les pages publiques
-         d'un concours n'ont d'intérêt que le jour où il se joue. -->
-    <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- iOS : application plein écran ajoutée à l'écran d'accueil -->
@@ -22,7 +18,17 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Treizéro" />
-    <title>Treizéro — concours de pétanque</title>
+    <!-- Partage sur les réseaux et messageries (aperçu du lien). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Treizéro — gestion de concours de pétanque" />
+    <meta
+      property="og:description"
+      content="De la feuille d'inscription au palmarès, même sans réseau au boulodrome."
+    />
+    <meta property="og:image" content="/vitrine/tableau.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Treizéro — gestion de concours de pétanque, même sans réseau</title>
     <!-- Thème posé avant le premier affichage, pour éviter un éclair blanc en
          sombre. Même calcul que `src/lib/theme.ts` : les deux doivent rester
          d'accord. -->

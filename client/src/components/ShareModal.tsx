@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import type { Concours } from '@shared';
+import { origineAPartager } from '../lib/appUrl';
 import { api, postJson } from '../lib/api';
 import { getSession } from '../lib/session';
 import { Modal } from './Modal';
@@ -34,7 +35,7 @@ export function ShareModal({ concours, onClose }: Props) {
       );
   }, [concours.id, guest]);
 
-  const url = token ? `${window.location.origin}/p/${token}` : null;
+  const url = token ? `${origineAPartager()}/p/${token}` : null;
 
   const qrSvg = useMemo(() => {
     if (!url) return null;

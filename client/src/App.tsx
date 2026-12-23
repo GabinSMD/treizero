@@ -12,7 +12,6 @@ import { useSession } from './db/hooks';
 import { BouleLogo, LogoTreizero } from './components/BouleLogo';
 import { clearSession } from './lib/session';
 import { wipeLocalData } from './db/local';
-import { vitrineSeparee } from './lib/appUrl';
 import { AncienneAdresse } from './components/AncienneAdresse';
 import { AppFooter } from './components/AppFooter';
 import { FrontiereErreur } from './components/FrontiereErreur';
@@ -108,11 +107,9 @@ function RequireAuth({ children }: { children: ReactNode }) {
   const session = useSession();
   const { pathname } = useLocation();
   if (!session) {
-    // Sur un déploiement à un seul nom de domaine, la racine est le seul endroit
-    // où présenter le logiciel : un visiteur y mérite une présentation, pas un
-    // formulaire. Quand la vitrine vit sur son propre nom, elle accueille déjà
-    // les visiteurs — ici, il n'y a plus qu'à se connecter.
-    if (pathname === '/' && !vitrineSeparee()) return <LandingPage />;
+    // La racine présente le logiciel : un visiteur y mérite une présentation,
+    // pas un formulaire.
+    if (pathname === '/') return <LandingPage />;
     return <Navigate to="/login" replace />;
   }
   return <>{children}</>;

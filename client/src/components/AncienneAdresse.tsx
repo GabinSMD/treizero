@@ -1,7 +1,8 @@
 import { Package, Save } from 'lucide-react';
 import { useState } from 'react';
 import { useSession } from '../db/hooks';
-import { appIsElsewhere, appUrl } from '../lib/appUrl';
+import { aAncienneAdresse, adresseActuelle } from '../lib/appUrl';
+import { installeeSurIOS } from '../lib/demenagement';
 import { Modal } from './Modal';
 
 const VU_KEY = 'petanque.demenagementVu';
@@ -23,32 +24,23 @@ function memoriser(): void {
 }
 
 /**
- * Avertissement affiché quand l'application tourne sur une origine qui n'est
- * plus la sienne — le cas d'un appareil qui l'utilisait avant qu'elle déménage
- * sur son propre nom de domaine.
+ * Avertissement affiché à l'ancienne adresse quand les données n'ont pas pu
+ * suivre toutes seules (voir `lib/demenagement.ts`) : application posée sur
+ * l'écran d'accueil d'un iPhone, autre compte déjà ouvert à la nouvelle
+ * adresse, réseau trop faible.
  *
- * Le service worker de l'ancienne origine continue de servir l'application
- * depuis son cache : ces appareils fonctionnent parfaitement, l'API étant
- * servie sous les deux noms, et n'ont donc aucune raison de s'apercevoir de
- * quoi que ce soit. Le bandeau de la page vitrine ne les atteint pas : il ne
- * s'adresse qu'aux visiteurs **sans** session, et eux en ont une.
- *
- * D'où deux niveaux, et pas un seul :
- *
- * - une fenêtre à la première rencontre, qui explique ce qui se passe et ce
- *   qu'il y a à faire selon qu'on a un compte ou non ;
- * - un bandeau qui, lui, ne s'en va pas. Un avertissement qu'on peut renvoyer
- *   définitivement d'un clic ne déménage personne.
+ * Une fenêtre explique la première fois ; le bandeau, lui, ne s'en va pas : un
+ * avertissement qu'on renvoie définitivement d'un clic ne déménage personne.
  */
 export function AncienneAdresse() {
   const session = useSession();
   const [vu, setVu] = useState(dejaVu);
   const [fenetre, setFenetre] = useState(() => !dejaVu());
 
-  if (!appIsElsewhere() || !session) return null;
+  if (!aAncienneAdresse() || !session) return null;
 
   const invite = session.guest === true;
-  const destination = appUrl(invite ? '/' : '/login');
+  const destination = adresseActuelle(invite ? '/' : '/login');
 
   const fermer = () => {
     memoriser();
@@ -61,7 +53,7 @@ export function AncienneAdresse() {
       <div className="demenagement-bandeau no-print">
         <span aria-hidden><Package className="ic" aria-hidden /></span>
         <p>
-          Cette adresse n’héberge plus l’application : elle a déménagé sur{' '}
+          L’application a une nouvelle adresse :{' '}
           <strong>{hote(destination)}</strong>.
         </p>
         <a className="btn btn-sm" href={destination}>
@@ -77,11 +69,16 @@ export function AncienneAdresse() {
       {fenetre && (
         <Modal title="L’application a déménagé" onClose={fermer}>
           <p>
-            Elle vit désormais sur <strong>{hote(destination)}</strong>. Cette adresse-ci
-            ne garde que la page de présentation — mais votre appareil continue d’ouvrir
-            l’ancienne version, mise en cache pour le hors-ligne. Tout fonctionne, rien
-            n’est perdu : il n’y a qu’un déménagement à finir.
+            Elle vit désormais sur <strong>{hote(destination)}</strong>. Tout continue
+            de fonctionner ici, rien n’est perdu : il reste à changer d’adresse.
           </p>
+          {installeeSurIOS() && (
+            <p>
+              Sur iPhone et iPad, ouvrez la nouvelle adresse dans Safari, puis{' '}
+              <strong>Partager</strong> et <strong>Sur l’écran d’accueil</strong>.
+              L’ancienne icône peut ensuite être supprimée.
+            </p>
+          )}
 
           {invite ? (
             <>

@@ -334,10 +334,24 @@ export async function fractionnerMultisite(
   return crees;
 }
 
+const NOM_DEMO = 'Concours d\'exemple — doublettes';
+
+/**
+ * Le concours d'exemple de cet appareil, créé s'il n'y est pas : « Essayer la
+ * démo » cliqué deux fois ramène au même concours, saisies comprises.
+ */
+export async function ouvrirDemoConcours(): Promise<string> {
+  const rows = await db.entities.where('type').equals('concours').toArray();
+  const existant = rows.find(
+    (r) => r.deleted === 0 && (r.data as Concours | null)?.name === NOM_DEMO,
+  );
+  return existant ? existant.id : createDemoConcours();
+}
+
 /** Concours pré-rempli pour découvrir l'application sans risque. */
 export async function createDemoConcours(): Promise<string> {
   const id = await createConcours({
-    name: 'Concours d\'exemple — doublettes',
+    name: NOM_DEMO,
     date: new Date().toISOString().slice(0, 10),
     lieu: 'Boulodrome de démonstration',
     format: 'doublette',

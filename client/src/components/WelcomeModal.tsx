@@ -12,7 +12,7 @@ export function isWelcomeDone(): boolean {
   return localStorage.getItem(WELCOME_KEY) === '1';
 }
 
-function markDone(): void {
+export function markWelcomeDone(): void {
   localStorage.setItem(WELCOME_KEY, '1');
 }
 
@@ -22,19 +22,19 @@ export function WelcomeModal({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
 
   const close = () => {
-    markDone();
+    markWelcomeDone();
     onClose();
   };
 
   const visit = () => {
-    markDone();
+    markWelcomeDone();
     onClose();
     demarrerParcours(parcoursDecouverte);
   };
 
   const demo = async () => {
     setBusy(true);
-    markDone();
+    markWelcomeDone();
     const id = await createDemoConcours();
     onClose();
     navigate(`/concours/${id}`);

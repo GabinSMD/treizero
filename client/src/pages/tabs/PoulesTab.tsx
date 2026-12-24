@@ -99,6 +99,8 @@ export function PoulesTab({ concours, teams, poules, matches }: Props) {
    * bloque pas : le manuel non plus.
    */
   const bilan = useBilanAvantTirage(concours, teams);
+  /** Le temps d'une visite de l'onglet : les boules n'y roulent qu'au tirage. */
+  const [vientDeTirer, setVientDeTirer] = useState(false);
   const [bilanOuvert, setBilanOuvert] = useState(false);
   const [bilanVu, setBilanVu] = useState(false);
 
@@ -112,6 +114,7 @@ export function PoulesTab({ concours, teams, poules, matches }: Props) {
     setBusy(true);
     try {
       await generatePoules(concours, !protection, seeds, tourCadrageRetenu);
+      setVientDeTirer(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Tirage impossible');
     } finally {
@@ -423,7 +426,7 @@ export function PoulesTab({ concours, teams, poules, matches }: Props) {
         </details>
       )}
 
-      <div className="poule-grid">
+      <div className={vientDeTirer ? 'poule-grid poules-tirees' : 'poule-grid'}>
         {poules.map((poule, i) => {
           const outcome = outcomes[i]!;
           const collapsed = overrides[poule.id] ?? outcome.complete;

@@ -1,6 +1,6 @@
 import { Rocket } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LogoTreizero } from '../components/BouleLogo';
 import {
   adoptLocalDataForNewOrg,
@@ -45,7 +45,13 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  // `/login?demo=1` : ancien lien de la démo, déjà partagé.
+  const demo = useLocation().pathname === '/demo' || params.get('demo') === '1';
+  const [error, setError] = useState<string | null>(
+    demo && existing && !existing.guest
+      ? 'Vous êtes connecté à votre compte. Pour essayer la démo sans y toucher, ouvrez ce lien dans une fenêtre de navigation privée.'
+      : null,
+  );
   const [busy, setBusy] = useState(false);
 
   /**
@@ -59,7 +65,6 @@ export function LoginPage() {
    * « Essayer la démo » fait de même puis ouvre le concours d'exemple ; un
    * invité qui revient par ce lien garde ses données et retrouve le sien.
    */
-  const demo = params.get('demo') === '1';
   const [ouvertureInvite, setOuvertureInvite] = useState(
     demo ? !existing || existing.guest === true : params.get('invite') === '1' && !existing,
   );

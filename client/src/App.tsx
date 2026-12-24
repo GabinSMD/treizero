@@ -120,6 +120,8 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        {/* Lien direct de la démo, à partager : elle s'ouvre sans autre clic. */}
+        <Route path="/demo" element={<LoginPage />} />
         <Route path="/p/:token" element={<PublicPage />} />
         <Route
           path="/concours/:id/affichage"

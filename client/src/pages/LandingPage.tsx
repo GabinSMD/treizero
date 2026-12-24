@@ -416,7 +416,7 @@ export function LandingPage() {
             <div className="lp-cta">
               {/* L'essai d'abord : la démonstration convainc mieux qu'un formulaire,
                   et les concours créés en invité se rattachent ensuite au compte. */}
-              <a className="btn btn-primary lp-btn-lg" href="/login?demo=1">
+              <a className="btn btn-primary lp-btn-lg" href="/demo">
                 Essayer la démo
               </a>
               <a className="btn lp-btn-lg" href="/login?mode=inscription">
@@ -711,7 +711,7 @@ export function LandingPage() {
               vôtre au même endroit.
             </p>
             <div className="lp-cta lp-cta-center" data-revele>
-              <a className="btn btn-primary lp-btn-lg" href="/login?demo=1">
+              <a className="btn btn-primary lp-btn-lg" href="/demo">
                 Essayer la démo
               </a>
               <a className="btn lp-btn-lg lp-btn-invert" href="/login?mode=inscription">
@@ -736,7 +736,7 @@ export function LandingPage() {
           <nav className="lp-footer-links" aria-label="Liens">
             <a href="/login">Se connecter</a>
             <a href="/login?mode=inscription">Créer un compte club</a>
-            <a href="/login?demo=1">Essayer la démo</a>
+            <a href="/demo">Essayer la démo</a>
           </nav>
         </div>
       </footer>

@@ -1,3 +1,4 @@
+import { Avancement } from '../components/Avancement';
 import { Icone } from '../components/Icone';
 import { Archive, Contact, Medal, Settings, Trash2, Trophy, Undo2, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -296,6 +297,7 @@ export function DashboardPage() {
                   </span>
                 </div>
                 <h2>{c.name}</h2>
+                <Avancement mode={c.mode} status={c.status} />
                 <p className="concours-card-meta">
                   {formatDateFr(c.date)}
                   {c.lieu ? ` · ${c.lieu}` : ''}

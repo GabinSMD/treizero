@@ -1,0 +1,676 @@
+/* ==================================================================
+   L'univers du boulodrome, dans l'application.
+
+   La page d'accueil a son vocabulaire : la boule à une strie, le but
+   rouge, les formes rondes, le gravier et les ficelles du terrain. Ce
+   fichier l'apporte aux écrans de travail, chargé après `styles.css`.
+
+   Trois règles :
+   - uniquement des couleurs et des formes : aucune fonction n'en dépend ;
+   - à l'écran seulement : les documents imprimés gardent leur mise en
+     page, calée au millimètre ;
+   - on s'en sert en plein soleil : aplats francs, traits épais, aucune
+     information portée par une ombre ou un dégradé.
+   ================================================================== */
+
+@media screen {
+  :root {
+    --radius: 20px;
+    --rayon-champ: 12px;
+    --terrain-fond: var(--lp-gravier);
+    --terrain-grain: var(--lp-gravier-grain);
+    --terrain-texte: #3f3d42;
+    --terrain-ficelle: var(--lp-ficelle);
+    --boule: var(--marque-bleu);
+    --boule-perdue: #5f6a80;
+    --boule-texte: #fff;
+    /* La strie du logo : un arc en haut à gauche, de la couleur du chiffre. */
+    --strie: radial-gradient(
+      circle at -6% -10%,
+      transparent 0 33%,
+      currentColor 35% 41%,
+      transparent 43%
+    );
+  }
+
+  :root[data-theme='dark'] {
+    --terrain-fond: #2c2820;
+    --terrain-grain: none;
+    --terrain-texte: #d8cfbd;
+    --terrain-ficelle: #8d8371;
+    --boule-perdue: #7d88a3;
+    --boule-texte: #0d1322;
+  }
+
+  /* -------------------------------- Titres ------------------------------- */
+
+  .app h1 {
+    font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .app h3,
+  .modal h3 {
+    font-family: var(--font-titre);
+    letter-spacing: -0.015em;
+  }
+
+  /* Les petits titres se lisent en minuscules, comme sur l'accueil. */
+  .pmatch-slot,
+  .bracket-round-title,
+  .bracket-exempts-titre,
+  .terrain-num,
+  .waiting-label {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.9rem;
+  }
+
+  /* -------------------------------- En-tête ------------------------------ */
+
+  /* Blanc, comme l'accueil. Sur iPhone, l'heure et la batterie s'écrivent en
+     blanc par-dessus la page installée : leur bande reste donc bleue. */
+  .app-header {
+    background: linear-gradient(
+      var(--accent-plein) 0 env(safe-area-inset-top),
+      var(--card) env(safe-area-inset-top)
+    );
+    color: var(--ink);
+    box-shadow: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .app-header::after {
+    bottom: -1px;
+    background: linear-gradient(
+      90deg,
+      var(--accent-plein) 0 34%,
+      var(--lp-lisere-blanc) 34% 67%,
+      var(--terra-plein) 67% 100%
+    );
+  }
+
+  .app-header .logo-treizero,
+  .app-header .boule-logo {
+    color: var(--marque-bleu);
+  }
+
+  .app-header .marque-rouge {
+    fill: var(--terra);
+  }
+
+  .app-header .btn-ghost {
+    color: var(--ink);
+  }
+
+  .app-header .btn-header-cta {
+    background: var(--accent-plein);
+    color: #fff;
+  }
+
+  .app-header a:focus-visible,
+  .app-header button:focus-visible {
+    outline-color: var(--accent);
+  }
+
+  .sync-badge {
+    border-color: var(--line);
+    background: var(--neutre-doux);
+    color: var(--ink);
+  }
+
+  .sync-ok .sync-dot { background: var(--succes-texte); }
+  .sync-syncing .sync-dot { background: var(--info); }
+  .sync-offline .sync-dot,
+  .sync-idle .sync-dot { background: var(--muted); }
+  .sync-guest .sync-dot,
+  .sync-ecartees .sync-dot { background: var(--alerte-texte); }
+  .sync-error .sync-dot { background: var(--danger); }
+
+  .sync-pending {
+    color: #fff;
+  }
+
+  /* ---------------------------- Boutons, champs --------------------------- */
+
+  .btn,
+  .btn-icon,
+  .chip-filter {
+    border-radius: 999px;
+  }
+
+  .app .btn-ghost,
+  .modal .btn-ghost,
+  .login-card .btn-ghost {
+    border-color: var(--muted);
+    background: var(--card);
+    opacity: 1;
+  }
+
+  .app .btn-ghost:hover,
+  .modal .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Le bouton qui fait avancer le concours porte le but du logo. Un seul par
+     écran : c'est lui qu'on cherche. */
+  .page-head-actions > .btn-primary,
+  .draw-panel > .btn-primary,
+  .login-card .btn-primary {
+    position: relative;
+  }
+
+  .page-head-actions > .btn-primary::after,
+  .draw-panel > .btn-primary::after,
+  .login-card .btn-primary::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -7px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--terra-plein);
+    border: 3px solid var(--card);
+    transition: transform 0.25s ease-out;
+  }
+
+  .page-head-actions > .btn-primary {
+    padding-right: 1.9rem;
+  }
+
+  .page-head-actions > .btn-primary::after {
+    border-color: var(--bg);
+  }
+
+  .page-head-actions > .btn-primary:hover::after,
+  .draw-panel > .btn-primary:not(:disabled):hover::after,
+  .login-card .btn-primary:not(:disabled):hover::after {
+    transform: translate(7px, 2px);
+  }
+
+  .btn-primary:disabled::after {
+    display: none;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    border-radius: var(--rayon-champ);
+  }
+
+  /* -------------------------------- Cartes ------------------------------- */
+
+  .concours-card,
+  .poule-card,
+  .draw-panel,
+  .quick-score,
+  .waiting-list {
+    box-shadow: none;
+  }
+
+  .concours-card,
+  .poule-card,
+  .match-box {
+    border-width: 2px;
+  }
+
+  .concours-card {
+    padding: 1.1rem 1.2rem;
+  }
+
+  .concours-card h2 {
+    font-size: 1.3rem;
+    line-height: 1.15;
+  }
+
+  .modal {
+    border-radius: 26px;
+  }
+
+  .concours-card-actions .btn-icon {
+    min-width: 2.2rem;
+    min-height: 2.2rem;
+  }
+
+  /* « Poules en cours » : rouge plein, lisible de loin. */
+  .status-poules {
+    background: var(--terra-plein);
+    color: #fff;
+  }
+
+  .tag {
+    border-radius: 999px;
+    padding: 0.12rem 0.6rem;
+  }
+
+  .next-step {
+    background: var(--accent-soft);
+    border: 0;
+    border-radius: 28px;
+    padding: 0.6rem 0.7rem 0.6rem 1.2rem;
+  }
+
+  .next-step-go {
+    border-width: 2px;
+  }
+
+  /* ------------------------------ Avancement ----------------------------- */
+
+  .avancement {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 15rem;
+    height: 24px;
+  }
+
+  .avancement i {
+    position: relative;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+  }
+
+  /* Le trait qui mène à l'étape. */
+  .avancement i:not(:first-child) {
+    margin-left: auto;
+  }
+
+  .avancement:not(:empty) {
+    background: linear-gradient(var(--line), var(--line)) center / calc(100% - 12px) 3px no-repeat;
+  }
+
+  .avancement i:not(.avancement-ici) {
+    background: var(--card);
+  }
+
+  .avancement i.avancement-fait:not(.avancement-ici) {
+    background: var(--boule);
+    border-color: var(--boule);
+  }
+
+  .avancement .avancement-ici {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    color: var(--boule-texte);
+    background: var(--strie), var(--boule);
+    animation: boule-arrive 0.5s ease-out;
+  }
+
+  .avancement i:last-child:not(.avancement-ici) {
+    width: 13px;
+    height: 13px;
+    border: 0;
+    background: var(--terra);
+  }
+
+  /* -------------------------------- Onglets ------------------------------ */
+
+  .tabs:not(.tabs-bas) .tab.active,
+  .stage-tabs .tab.active,
+  .tabs-bas .tab.active {
+    background: var(--accent-plein);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .tabs-bas .tab {
+    border-radius: 18px;
+  }
+
+  .tabs-bas .tab.active .tab-compte {
+    background: transparent;
+    color: inherit;
+  }
+
+  /* -------------------------------- Équipes ------------------------------ */
+
+  /* Le dossard est une boule. */
+  .team-number,
+  .dossard {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.95rem;
+    height: 1.95rem;
+    min-width: 0;
+    padding: 0.35rem 0 0 0.15rem;
+    border-radius: 50%;
+    background: var(--strie), var(--boule);
+    color: var(--boule-texte);
+    font: 800 0.86rem / 1 var(--font-titre);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+
+  .pmatch-side .team-number {
+    font-size: 0.86rem;
+  }
+
+  button.team-number-fiche {
+    font-family: var(--font-titre);
+    text-decoration: none;
+  }
+
+  button.team-number-fiche:hover {
+    background: var(--strie), var(--accent);
+  }
+
+  /* La boule à gauche, les noms à côté, le club dessous : jamais un nom sous la
+     boule, sauf face à face dans une partie de poule, où la place manque. */
+  .team-label:has(> .team-number) {
+    align-items: center;
+  }
+
+  .poule-teams .team-label:has(> .team-number),
+  .match-box-row .team-label:has(> .team-number) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.55rem;
+    row-gap: 0;
+  }
+
+  .poule-teams .team-number {
+    grid-row: span 2;
+  }
+
+  .poule-teams .team-names:last-child {
+    grid-row: span 2;
+  }
+
+  /* Zones touchables des boules : centrées, et bornées à leur ligne. */
+  button.team-number-fiche::after {
+    top: 50%;
+    height: 38px;
+    transform: translate(-50%, -50%);
+  }
+
+  .match-box-row button.team-number-fiche::after {
+    top: 0;
+    height: 100%;
+    transform: none;
+  }
+
+  /* La boule perdante passe au gris, comme dans la poule de l'accueil. Le
+     score et le gras disent la même chose. */
+  .team-eliminated .team-number,
+  .match-box-done .match-box-row:not(.winner) .team-number,
+  .pmatch-versus:has(.score-win:first-child) .pmatch-side-right .team-number,
+  .pmatch-versus:has(.score-sep + .score-win) .pmatch-side:not(.pmatch-side-right) .team-number {
+    background: var(--strie), var(--boule-perdue);
+  }
+
+  /* Barrée et pâle, une équipe éliminée ne se lisait plus au soleil. */
+  .team-eliminated {
+    opacity: 1;
+    color: var(--muted);
+  }
+
+  .team-eliminated .team-number {
+    text-decoration: none;
+  }
+
+  /* -------------------------------- Poules ------------------------------- */
+
+  .poule-card {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .poule-title {
+    font-size: 1.3rem;
+  }
+
+  .poule-teams {
+    gap: 0.35rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .pmatches {
+    gap: 0.6rem;
+  }
+
+  .pmatch,
+  .pmatch:first-child {
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 0.55rem 0.7rem 0.65rem;
+  }
+
+  .pmatch-done {
+    background: var(--neutre-doux);
+  }
+
+  /* Les deux boules à la même hauteur, même si un nom prend plus de lignes. */
+  .pmatch-side {
+    align-self: start;
+  }
+
+  /* Juste après le tirage, les boules roulent jusqu'à leur poule. */
+  .poules-tirees .poule-teams .team-number {
+    animation: boule-arrive 0.6s ease-out backwards;
+  }
+
+  .poules-tirees .poule-teams li:nth-child(2) .team-number { animation-delay: 0.12s; }
+  .poules-tirees .poule-teams li:nth-child(3) .team-number { animation-delay: 0.24s; }
+  .poules-tirees .poule-teams li:nth-child(4) .team-number { animation-delay: 0.36s; }
+
+  /* -------------------------------- Tableau ------------------------------ */
+
+  .match-box {
+    border-radius: 16px;
+    box-shadow: none;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .match-box-row {
+    padding: 0.28rem 0;
+  }
+
+  .match-box-row + .match-box-row {
+    border-top-style: solid;
+  }
+
+  .match-box-score {
+    border-radius: 999px;
+    min-width: 2.1rem;
+    padding: 0.15rem 0.4rem;
+  }
+
+  .bracket {
+    gap: 2.4rem;
+  }
+
+  .bracket-round-collapsed {
+    border-radius: 16px;
+  }
+
+  .bracket-round-title {
+    font-weight: 700;
+  }
+
+  /* Les fils du tableau : quand un tour a exactement deux fois plus de parties
+     que le suivant, chaque paire se rejoint sur la partie qu'elle alimente.
+     Chaque case prend alors la même part de la hauteur, donc le milieu d'une
+     paire tombe toujours en face de la partie suivante. */
+  .bracket-paires > .bracket-column,
+  .bracket-suite > .bracket-column {
+    gap: 0;
+  }
+
+  .bracket-paires .bracket-case,
+  .bracket-suite .bracket-case {
+    position: relative;
+    flex: 1 1 0;
+    display: grid;
+    align-items: center;
+    padding: 0.35rem 0;
+  }
+
+  .bracket-paires .bracket-case::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    width: 1.2rem;
+    height: 50%;
+    border-right: 2.5px solid var(--accent);
+  }
+
+  .bracket-paires .bracket-case:nth-child(odd)::after {
+    top: 50%;
+    border-top: 2.5px solid var(--accent);
+    border-top-right-radius: 14px;
+  }
+
+  .bracket-paires .bracket-case:nth-child(even)::after {
+    bottom: 50%;
+    border-bottom: 2.5px solid var(--accent);
+    border-bottom-right-radius: 14px;
+  }
+
+  .bracket-suite .bracket-case::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: calc(50% - 1.25px);
+    width: 1.2rem;
+    border-top: 2.5px solid var(--accent);
+  }
+
+  /* Le vainqueur : la boule bleue et le but, comme un point gagné. */
+  .champion-banner {
+    position: relative;
+    background: var(--accent-plein);
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    padding: 0.85rem 1.4rem;
+    font-size: 1.15rem;
+    animation: slide-down 0.3s ease-out;
+  }
+
+  .champion-banner::after {
+    content: '';
+    position: absolute;
+    right: 0.4rem;
+    bottom: -0.45rem;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--terra-plein);
+    border: 4px solid var(--bg);
+    animation: but-arrive 0.5s ease-out 0.25s backwards;
+  }
+
+  /* -------------------------------- Terrains ------------------------------ */
+
+  /* Une partie en cours se joue sur le sable, entre ses ficelles. Sans le
+     grain, qui gênerait la lecture sous le texte. */
+  .terrain-cell {
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .terrain-busy {
+    background: var(--terrain-fond);
+    border-color: var(--terrain-fond);
+    box-shadow: inset 0 0 0 4px var(--terrain-fond), inset 0 0 0 6px var(--terrain-ficelle);
+    padding: 0.9rem;
+  }
+
+  .terrain-busy .terrain-num,
+  .terrain-busy .terrain-match-label,
+  .terrain-busy .terrain-heure {
+    color: var(--terrain-texte);
+  }
+
+  .teams-table .cell-number,
+  .teams-table .cell-joueurs {
+    vertical-align: middle;
+  }
+
+  /* ----------------------------- Page des joueurs -------------------------- */
+
+  /* Un grand tableau défile dans son cadre, au lieu d'élargir toute la page et
+     de la rapetisser sur un téléphone. */
+  .public-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ----------------------- Connexion, écrans vides ----------------------- */
+
+  .login-page {
+    background: var(--terrain-fond) var(--terrain-grain);
+  }
+
+  .login-card {
+    border: 0;
+    border-radius: 28px;
+    box-shadow: 0 0 0 10px var(--terrain-fond), 0 0 0 12px var(--terrain-ficelle);
+  }
+
+  .empty-state {
+    position: relative;
+    padding-top: 4.6rem;
+    border: 2px dashed var(--line);
+  }
+
+  /* La boule et le but du logo, au-dessus du message. */
+  .empty-state::before,
+  .empty-state::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .empty-state::before {
+    top: 1.5rem;
+    left: calc(50% - 22px);
+    width: 38px;
+    height: 38px;
+    color: var(--boule-texte);
+    background: var(--strie), var(--boule);
+  }
+
+  .empty-state::after {
+    top: calc(1.5rem + 28px);
+    left: calc(50% + 17px);
+    width: 11px;
+    height: 11px;
+    background: var(--terra);
+  }
+
+  /* --------------------------- Écran d'affichage -------------------------- */
+
+  /* Toujours sombre, quel que soit le thème : ses boules ne changent pas. */
+  .display-page {
+    --boule: #9db8ff;
+    --boule-texte: #0b1329;
+    --boule-perdue: #7d88a3;
+    --accent: #9db8ff;
+  }
+
+  .display-page .champion-banner::after,
+  .display-champion::after {
+    border-color: #0b1329;
+  }
+
+  @keyframes boule-arrive {
+    from {
+      transform: translateX(-52px) rotate(-220deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes but-arrive {
+    from {
+      transform: translateX(-90px);
+      opacity: 0;
+    }
+  }
+}

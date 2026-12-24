@@ -12,6 +12,7 @@ import { demarrerTheme } from './lib/theme';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import './styles.css';
+import './boulodrome.css';
 
 demarrerTheme();
 registerSW({ immediate: true });

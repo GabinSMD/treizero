@@ -394,7 +394,14 @@ function NotifyWaitlistButton({
       </p>
     );
   }
-  if (!pushSupported()) return null;
+  if (!pushSupported()) {
+    return (
+      <p className="hint">
+        <Bell className="ic" aria-hidden /> Ce navigateur ne gère pas les notifications : revenez sur
+        cette page pour suivre votre rang.
+      </p>
+    );
+  }
 
   return (
     <div className="notify-box">
@@ -465,8 +472,8 @@ function RegisterCard({ concours, token }: { concours: Concours; token: string }
           <p className="hint">
             Le concours est complet : votre {individual ? 'inscription' : 'équipe'} est{' '}
             <strong>en liste d'attente{done.rang ? `, n°${done.rang}` : ''}</strong>. Votre rang
-            s'affiche en haut de cette page ; vous pouvez demander à être prévenu·e si une place
-            se libère.
+            s'affiche en haut de cette page
+            {pushSupported() && ' ; vous pouvez demander à être prévenu·e si une place se libère'}.
           </p>
         ) : (
           <p className="hint">

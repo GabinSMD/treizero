@@ -2,42 +2,55 @@
    Page vitrine (LandingPage) — servie à la racine aux visiteurs.
    Réutilise les jetons de styles.css (--accent, --terra, --radius…)
    et les classes .btn : la vitrine doit ressembler à l'application.
-   Ces styles ne concernent que la page publique ; ils vivent à part
-   pour ne pas alourdir la feuille de l'application.
+
+   Son univers est le boulodrome : le gravier et les ficelles du terrain,
+   la boule à une strie et le but rouge du logo. Le terrain n'apparaît
+   qu'en haut et en bas de page ; entre les deux, on lit.
    ================================================================== */
 
-/* Jetons de couleur propres à la vitrine. Ceux de l'application (--accent,
-   --terra, --ink…) viennent de styles.css ; ici, uniquement ce que la page
-   publique ajoute : surfaces sombres du bas de page, halos de l'accroche,
-   cadre des captures d'écran. */
 :root {
-  --lp-blanc: #fff;
-  --lp-blanc-60: rgba(255, 255, 255, 0.6);
-  --lp-blanc-12: rgba(255, 255, 255, 0.12);
-  --lp-verre: rgba(255, 255, 255, 0.88);
+  --lp-verre: rgba(255, 255, 255, 0.92);
   --lp-lisere-blanc: #e8ecf7;
-  --lp-avis-fond: #fff6e0;
-  --lp-avis-bord: #e8d9ad;
-  --lp-avis-texte: #6b4c07;
-  --lp-halo-bleu: rgba(29, 61, 156, 0.11);
-  --lp-halo-rouge: rgba(210, 28, 52, 0.06);
-  --lp-fenetre-barre: #eef1f8;
-  --lp-fenetre-pastille: #cfd6e6;
+  --lp-gravier: #ddd1ba;
+  --lp-gravier-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Ccircle cx='150' cy='97' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='117' cy='97' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='111' cy='152' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='66' cy='9' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='45' cy='136' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='73' cy='133' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='251' cy='221' r='1.2' fill='%23c9bb9f'/%3E%3Ccircle cx='162' cy='62' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='231' cy='71' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='92' cy='152' r='0.9' fill='%23a99877'/%3E%3Ccircle cx='184' cy='131' r='1.2' fill='%23c9bb9f'/%3E%3Ccircle cx='136' cy='145' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='253' cy='122' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='189' cy='69' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='239' cy='201' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='24' cy='117' r='0.9' fill='%23a99877'/%3E%3Ccircle cx='229' cy='131' r='0.9' fill='%23a99877'/%3E%3Ccircle cx='130' cy='181' r='0.9' fill='%23a99877'/%3E%3Ccircle cx='72' cy='123' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='23' cy='21' r='1.2' fill='%23c9bb9f'/%3E%3Ccircle cx='95' cy='153' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='59' cy='117' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='221' cy='21' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='49' cy='3' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='64' cy='210' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='41' cy='242' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='4' cy='165' r='1.2' fill='%23b9a98a'/%3E%3Ccircle cx='256' cy='244' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='153' cy='18' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='76' cy='134' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='134' cy='219' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='127' cy='149' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='181' cy='219' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='205' cy='237' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='25' cy='4' r='1.2' fill='%23b9a98a'/%3E%3Ccircle cx='232' cy='248' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='33' cy='150' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='77' cy='28' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='82' cy='113' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='200' cy='150' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='67' cy='53' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='228' cy='224' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='153' cy='68' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='87' cy='66' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='78' cy='47' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='38' cy='178' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='26' cy='123' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='101' cy='203' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='61' cy='72' r='1.2' fill='%23b9a98a'/%3E%3Ccircle cx='155' cy='78' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='46' cy='192' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='87' cy='9' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='48' cy='172' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='150' cy='22' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='159' cy='209' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='201' cy='139' r='0.9' fill='%23a99877'/%3E%3Ccircle cx='232' cy='156' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='134' cy='143' r='1.2' fill='%23b9a98a'/%3E%3Ccircle cx='128' cy='193' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='249' cy='211' r='1.2' fill='%23c9bb9f'/%3E%3Ccircle cx='238' cy='239' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='245' cy='99' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='248' cy='258' r='0.9' fill='%23b9a98a'/%3E%3Ccircle cx='54' cy='4' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='43' cy='256' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='221' cy='15' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='154' cy='80' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='133' cy='117' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='50' cy='126' r='1.2' fill='%23b9a98a'/%3E%3Ccircle cx='232' cy='176' r='0.9' fill='%23b9a98a'/%3E%3Ccircle cx='220' cy='122' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='190' cy='77' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='70' cy='178' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='49' cy='133' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='93' cy='55' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='15' cy='238' r='1.2' fill='%23c9bb9f'/%3E%3Ccircle cx='257' cy='213' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='145' cy='175' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='107' cy='169' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='246' cy='214' r='1.2' fill='%23b9a98a'/%3E%3Ccircle cx='231' cy='201' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='33' cy='42' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='3' cy='76' r='1.2' fill='%23c9bb9f'/%3E%3Ccircle cx='108' cy='222' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='106' cy='47' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='36' cy='199' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='83' cy='10' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='27' cy='30' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='93' cy='211' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='81' cy='59' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='28' cy='91' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='158' cy='217' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='136' cy='146' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='145' cy='110' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='84' cy='26' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='78' cy='114' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='54' cy='254' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='25' cy='217' r='0.9' fill='%23b9a98a'/%3E%3Ccircle cx='121' cy='246' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='65' cy='3' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='53' cy='139' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='217' cy='73' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='126' cy='180' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='225' cy='11' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='170' cy='180' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='77' cy='83' r='0.9' fill='%23b9a98a'/%3E%3Ccircle cx='31' cy='223' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='212' cy='108' r='0.9' fill='%23a99877'/%3E%3Ccircle cx='12' cy='205' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='221' cy='206' r='1.2' fill='%23efe6d3'/%3E%3Ccircle cx='126' cy='207' r='0.9' fill='%23b9a98a'/%3E%3Ccircle cx='238' cy='227' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='75' cy='24' r='0.9' fill='%23a99877'/%3E%3Ccircle cx='125' cy='224' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='141' cy='219' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='99' cy='236' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='227' cy='107' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='31' cy='202' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='99' cy='218' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='20' cy='10' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='207' cy='69' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='254' cy='252' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='8' cy='32' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='124' cy='60' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='106' cy='240' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='214' cy='23' r='0.9' fill='%23b9a98a'/%3E%3Ccircle cx='257' cy='78' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='10' cy='92' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='88' cy='245' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='2' cy='129' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='61' cy='35' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='93' cy='100' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='197' cy='107' r='1.6' fill='%23b9a98a'/%3E%3Ccircle cx='75' cy='231' r='0.9' fill='%23efe6d3'/%3E%3Ccircle cx='125' cy='41' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='206' cy='213' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='148' cy='233' r='0.7' fill='%23efe6d3'/%3E%3Ccircle cx='228' cy='236' r='0.9' fill='%23b9a98a'/%3E%3Ccircle cx='137' cy='12' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='143' cy='2' r='0.9' fill='%23c9bb9f'/%3E%3Ccircle cx='171' cy='125' r='1.6' fill='%23a99877'/%3E%3Ccircle cx='206' cy='140' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='20' cy='170' r='1.6' fill='%23c9bb9f'/%3E%3Ccircle cx='38' cy='40' r='0.7' fill='%23b9a98a'/%3E%3Ccircle cx='45' cy='92' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='2' cy='240' r='0.7' fill='%23a99877'/%3E%3Ccircle cx='178' cy='42' r='1.6' fill='%23efe6d3'/%3E%3Ccircle cx='44' cy='109' r='1.2' fill='%23a99877'/%3E%3Ccircle cx='62' cy='81' r='0.7' fill='%23c9bb9f'/%3E%3Ccircle cx='151' cy='255' r='1.2' fill='%23a99877'/%3E%3C/svg%3E");
+  --lp-gravier-texte: #3f3d42;
+  --lp-ficelle: #fffdf7;
+  --lp-ficelle-ombre: rgba(74, 58, 28, 0.35);
+  --lp-boule-gris: #6f7a90;
+  --lp-boule-strie: #fff;
+  --lp-boule-ombre: drop-shadow(3px 5px 3px rgba(74, 58, 28, 0.38));
   --lp-nuit: #0b1329;
-  --lp-marine: #101f52;
-  --lp-marine-texte: #d5ddf5;
-  --lp-pied-fond: #0d1836;
-  --lp-pied-texte: #aab6d6;
-  --lp-pied-lien: #cdd7ef;
-  --lp-ombre-survol: 0 6px 14px rgba(20, 30, 58, 0.12), 0 16px 40px rgba(20, 30, 58, 0.16);
+  --lp-attente: #a35c00;
+  --lp-ok: #1d7a45;
 }
 
 .lp {
   --lp-max: 1120px;
+  /* La couleur sous un élément : le but des boutons s'y détoure, comme il se
+     détache de la boule dans le logo. */
+  --lp-fond: var(--bg);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
+}
+
+.lp h1,
+.lp h2,
+.lp h3 {
+  text-wrap: balance;
+}
+
+.lp p,
+.lp li {
+  text-wrap: pretty;
+}
+
+.lp a:focus-visible,
+.lp summary:focus-visible,
+.lp button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .lp-container {
@@ -46,6 +59,14 @@
   margin: 0 auto;
   padding-left: max(1.1rem, env(safe-area-inset-left));
   padding-right: max(1.1rem, env(safe-area-inset-right));
+}
+
+.lp-visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* -------------------------------- En-tête -------------------------------- */
@@ -123,803 +144,635 @@
   gap: 0.4rem;
 }
 
-/* ------------------------- Bandeau de déménagement ------------------------ */
-
-/* --------------------------------- Hero --------------------------------- */
-
-.lp-hero {
-  padding: 3.2rem 0 0;
-  background:
-    radial-gradient(circle at 12% 0%, var(--lp-halo-bleu), transparent 42%),
-    radial-gradient(circle at 94% 12%, var(--lp-halo-rouge), transparent 38%);
+/* Marque : logo complet dans l'en-tête, icône seule quand la place va aux
+   deux boutons. */
+.lp-brand .boule-logo {
+  display: none;
 }
 
-.lp-hero-inner {
+.lp-brand .logo-treizero {
+  height: 1.8rem;
+}
+
+@media (max-width: 560px) {
+  .lp-brand:not(.lp-brand-footer) .logo-treizero {
+    display: none;
+  }
+
+  .lp-brand .boule-logo {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* -------------------------------- Boutons -------------------------------- */
+
+/* `.btn` est défini dans styles.css, chargée après cette feuille : à
+   spécificité égale elle gagnerait. On qualifie donc par `.lp`. */
+.lp .btn {
+  border-radius: 999px;
+}
+
+.lp .lp-btn-lg {
+  position: relative;
+  padding: 0.8rem 1.7rem;
+  font-size: 1.05rem;
   text-align: center;
-  padding-bottom: 2.4rem;
 }
 
-.lp-hero h1 {
-  font-size: clamp(1.85rem, 4.2vw, 2.9rem);
-  line-height: 1.12;
-  margin: 0 auto 1rem;
-  max-width: 22ch;
-  text-wrap: balance;
+.lp .lp-btn-lg:not(.btn-primary) {
+  background: var(--card);
+  border-color: var(--line);
 }
 
-.lp-lead {
-  font-size: clamp(1rem, 1.5vw, 1.16rem);
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 48ch;
-  margin: 0 auto 1.6rem;
-  text-wrap: balance;
+.lp .lp-btn-lg:not(.btn-primary):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* La géométrie du logo : une grande forme ronde, le but en bas à droite. */
+.lp-btn-but::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--terra);
+  border: 3px solid var(--lp-fond);
+  transition: transform 0.25s ease-out;
+}
+
+.lp-btn-but:hover::after {
+  transform: translate(9px, 3px);
 }
 
 .lp-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  justify-content: center;
+  gap: 0.8rem;
 }
 
-/* `.btn` est défini dans styles.css, chargée après cette feuille : à
-   spécificité égale elle gagnerait. On qualifie donc par `.btn`. */
-.btn.lp-btn-lg {
-  padding: 0.7rem 1.5rem;
-  font-size: 1.02rem;
-  border-radius: 9px;
+/* ------------------------------- Le terrain ------------------------------ */
+
+.lp-hero,
+.lp-final {
+  --lp-fond: var(--lp-gravier);
+  position: relative;
+  overflow: hidden;
+  background: var(--lp-gravier) var(--lp-gravier-grain);
+}
+
+/* Les ficelles qui bornent le terrain. */
+.lp-hero::before {
+  content: '';
+  position: absolute;
+  inset: 22px max(14px, calc((100% - var(--lp-max)) / 2 - 40px));
+  border: 2px solid var(--lp-ficelle);
+  filter: drop-shadow(1px 2px 0 var(--lp-ficelle-ombre));
+  pointer-events: none;
+}
+
+.lp-hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  min-height: min(620px, calc(100vh - 4rem));
+  padding-top: 3.4rem;
+  padding-bottom: 3.4rem;
+}
+
+/* Le texte passe au-dessus des boules qui arrivent du bas. */
+.lp-hero-texte {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-hero h1 {
+  font-size: clamp(2.2rem, 4.7vw, 3.7rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.1rem;
+}
+
+.lp-lead {
+  font-size: 1.22rem;
+  line-height: 1.5;
+  color: var(--lp-gravier-texte);
+  margin: 0 0 1.7rem;
 }
 
 .lp-cta-note {
-  color: var(--muted);
-  font-size: 0.88rem;
-  max-width: 56ch;
-  margin: 1rem auto 0;
+  color: var(--lp-gravier-texte);
+  font-size: 0.95rem;
+  margin: 1.2rem 0 0;
 }
 
-/* ------------------------------ Captures ------------------------------ */
-
-.lp-shot {
-  margin: 0;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow-lift);
-  overflow: hidden;
+.lp-mene {
+  position: relative;
 }
 
-.lp-shot picture {
-  display: block;
-}
-
-.lp-shot img {
+.lp-mene svg {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
-.lp-shot-hero {
-  transform: translateY(1px);
+.lp-boule circle {
+  fill: var(--marque-bleu);
 }
 
-/* Barre de fenêtre, pour situer la capture sans imiter un navigateur précis. */
-.lp-shot-bar {
+.lp-boule-gris circle {
+  fill: var(--lp-boule-gris);
+}
+
+.lp-boule path {
+  fill: none;
+  stroke: var(--lp-boule-strie);
+  stroke-width: 5;
+}
+
+/* Le numéro se pose sur la partie pleine, sous la strie. */
+.lp-boule text {
+  fill: var(--lp-boule-strie);
+  font: 800 27px var(--font-titre);
+}
+
+.lp-but {
+  fill: var(--terra);
+}
+
+.lp-mene .lp-boule,
+.lp-mene .lp-but {
+  filter: var(--lp-boule-ombre);
+}
+
+/* La mesure : le cercle qui contient les trois points. */
+.lp-mesure {
+  fill: none;
+  stroke: var(--lp-ficelle);
+  stroke-width: 3;
+}
+
+.lp-marqueur {
+  position: absolute;
+  z-index: 1;
+  left: 4%;
+  bottom: 0;
   display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.55rem 0.75rem;
-  background: var(--lp-fenetre-barre);
-  border-bottom: 1px solid var(--line);
+  gap: 6px;
 }
 
-.lp-shot-bar span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--lp-fenetre-pastille);
-}
-
-.lp-shot-wide,
-.lp-shot-dark {
-  margin-top: 2.4rem;
-}
-
-.lp-shot figcaption {
-  padding: 0.8rem 1rem 0.9rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-  border-top: 1px solid var(--line);
+.lp-marqueur-carte {
+  --h: 4.2rem;
+  height: var(--h);
+  width: 3.7rem;
+  overflow: hidden;
+  border-radius: 8px;
   background: var(--card);
+  color: var(--ink);
+  box-shadow: 2px 4px 0 var(--lp-ficelle-ombre);
 }
 
-.lp-shot-dark img {
-  background: var(--lp-nuit);
+.lp-marqueur-bleu {
+  background: var(--accent);
+  color: var(--card);
+}
+
+.lp-marqueur b {
+  display: block;
+  height: var(--h);
+  line-height: var(--h);
+  text-align: center;
+  font: 800 2.5rem / var(--h) var(--font-titre);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-marqueur-rouleau {
+  display: block;
+  transform: translateY(-75%);
+}
+
+/* La mène se joue une fois, à l'arrivée. L'état final est celui du dessin :
+   sans animation, on voit la mène terminée. */
+.lp-anime .lp-lancer {
+  animation: lp-lancer 1s cubic-bezier(0.16, 0.7, 0.3, 1) backwards;
+}
+
+.lp-anime .lp-lancer.lp-tir {
+  animation-name: lp-tir;
+  animation-timing-function: linear;
+}
+
+.lp-anime .lp-chassee {
+  animation: lp-chassee 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) 2.45s backwards;
+}
+
+.lp-anime .lp-mesure {
+  stroke-dasharray: 100;
+  animation: lp-mesure 0.8s ease-in-out 4.7s backwards;
+}
+
+.lp-anime .lp-marqueur-rouleau {
+  animation: lp-marquer 1.2s cubic-bezier(0.6, 0, 0.2, 1) 5.3s backwards;
+}
+
+@keyframes lp-lancer {
+  from {
+    transform: translate(var(--dx), var(--dy)) rotate(-260deg);
+  }
+}
+
+/* Au tir, la boule vole : elle passe au-dessus des autres, donc plus grande. */
+@keyframes lp-tir {
+  from {
+    transform: translate(var(--dx), var(--dy)) scale(1.5) rotate(-120deg);
+  }
+}
+
+@keyframes lp-chassee {
+  from {
+    transform: translate(-134px, 97px) rotate(-200deg);
+  }
+}
+
+@keyframes lp-mesure {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes lp-marquer {
+  0% {
+    transform: translateY(0);
+  }
+  33% {
+    transform: translateY(-25%);
+  }
+  66% {
+    transform: translateY(-50%);
+  }
 }
 
 /* ------------------------------- Sections ------------------------------- */
 
 .lp-section {
-  padding: 3.4rem 0;
+  padding: 5.5rem 0;
   /* L'en-tête est collante : sans cette marge, un saut depuis le menu ferait
      passer le titre de section dessous. */
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 3.4rem;
 }
 
-.lp-section h2 {
-  font-size: clamp(1.4rem, 2.6vw, 2rem);
+.lp-section-blanche {
+  --lp-fond: var(--card);
+  background: var(--card);
+}
+
+.lp h2 {
+  font-size: clamp(1.65rem, 3.1vw, 2.45rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   max-width: 34ch;
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.8rem;
 }
 
 .lp-section-lead {
   color: var(--muted);
-  max-width: 66ch;
-  margin: 0 0 2rem;
-  line-height: 1.6;
-}
-
-.lp-offline {
-  background: var(--card);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.lp-offline-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.6rem;
-}
-
-.lp-offline-item h3 {
-  font-size: 1.02rem;
-  margin: 0 0 0.4rem;
-  padding-top: 0.7rem;
-  border-top: 3px solid var(--accent);
-}
-
-.lp-offline-item p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-/* ---------------------------- Fonctionnalités ---------------------------- */
-
-.lp-familles {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  /* Colonnes « en maçonnerie » : dix familles de longueurs inégales laissaient,
-     en grille, des trous sous les cartes courtes et une carte seule en bas. */
-  columns: 3 300px;
-  column-gap: 1rem;
-}
-
-.lp-famille {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.15rem 1.2rem 1.25rem;
-  box-shadow: var(--shadow);
-  break-inside: avoid;
-  margin-bottom: 1rem;
-}
-
-.lp-famille-icone {
-  display: block;
-  width: 1.6rem;
-  height: 1.6rem;
-  margin-bottom: 0.6rem;
-  color: var(--accent);
-}
-
-.lp-famille h3 {
-  font-size: 1.05rem;
-  margin: 0 0 0.3rem;
-}
-
-.lp-famille-chapeau {
-  margin: 0 0 0.75rem;
-  color: var(--ink);
-  font-size: 0.93rem;
-  line-height: 1.5;
-  font-weight: 500;
-}
-
-.lp-famille ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.lp-famille ul li {
-  position: relative;
-  padding-left: 1.05rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-/* Une puce dessinée plutôt que la puce native : elle s'aligne sur la première
-   ligne même quand le texte en fait trois. */
-.lp-famille ul li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.5em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-/* ------------------------------- Deux usages ------------------------------ */
-
-.lp-usages {
-  background: var(--accent-soft);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.lp-usages-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1rem;
-}
-
-.lp-usage {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.2rem 1.25rem;
-}
-
-.lp-usage h3 {
-  margin: 0 0 0.4rem;
   font-size: 1.08rem;
-}
-
-.lp-usage p {
+  max-width: 48ch;
   margin: 0;
-  color: var(--muted);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
-/* -------------------------------- Le jour J ------------------------------- */
+/* ----------------------------- Poule à jouer ----------------------------- */
 
-.lp-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.4rem;
-  counter-reset: lp-step;
+.lp-poule {
+  margin-top: 2.4rem;
 }
 
-.lp-steps li {
+/* Cinq parties posées sur un plan de 1000 x 400, le même que les fils. */
+.lp-poule-plan {
   position: relative;
-  padding-top: 0.2rem;
+  height: 400px;
 }
 
-.lp-step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--lp-blanc);
-  font-weight: 700;
-  font-size: 0.95rem;
-  margin-bottom: 0.6rem;
+.lp-fils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.lp-steps h3 {
-  font-size: 1.02rem;
-  margin: 0 0 0.35rem;
+.lp-fils path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
 }
 
-.lp-steps p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.6;
-  font-size: 0.95rem;
+.lp-fils .lp-fil-perdant {
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
 }
 
-/* ---------------------------------- FAQ ---------------------------------- */
-
-.lp-faq {
-  background: var(--card);
-  border-top: 1px solid var(--line);
+.lp-partie {
+  position: absolute;
+  width: 22%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
 }
 
-.lp-faq-list {
-  max-width: 74ch;
-}
+.lp-partie-a { left: 0; top: 20px; }
+.lp-partie-b { left: 0; top: 240px; }
+.lp-partie-gagnants { left: 26%; top: 20px; }
+.lp-partie-perdants { left: 26%; top: 220px; }
+.lp-partie-barrage { left: 52%; top: 125px; }
 
-.lp-faq-list details {
-  border-bottom: 1px solid var(--line);
-}
-
-.lp-faq-list summary {
-  cursor: pointer;
-  padding: 0.9rem 0;
+.lp-partie-titre {
+  font-size: 0.92rem;
   font-weight: 600;
-  list-style: none;
+  color: var(--muted);
+}
+
+.lp-partie-a-jouer .lp-partie-titre {
+  color: var(--terra);
+}
+
+.lp-equipe {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.6rem;
-}
-
-.lp-faq-list summary::-webkit-details-marker {
-  display: none;
-}
-
-/* Chevron maison : le marqueur natif diffère trop d'un navigateur à l'autre. */
-.lp-faq-list summary::before {
-  content: '';
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid var(--accent);
-  border-bottom: 2px solid var(--accent);
-  transform: rotate(-45deg);
-  transition: transform 0.15s;
-}
-
-.lp-faq-list details[open] summary::before {
-  transform: rotate(45deg);
-}
-
-.lp-faq-list summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.lp-faq-list details p {
-  margin: 0 0 1rem;
-  padding-left: 1.3rem;
-  color: var(--muted);
-  line-height: 1.6;
-  max-width: 68ch;
-}
-
-/* ------------------------------ Appel final ------------------------------ */
-
-.lp-final {
-  padding: 3.4rem 0;
-  background: linear-gradient(180deg, var(--lp-marine), var(--accent));
-  color: var(--lp-blanc);
-  text-align: center;
-  position: relative;
-}
-
-.lp-final::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--accent) 0 34%,
-    var(--lp-blanc) 34% 67%,
-    var(--terra) 67% 100%
-  );
-}
-
-.lp-final h2 {
-  margin: 0 auto 0.6rem;
-  max-width: 30ch;
-  font-size: clamp(1.4rem, 2.6vw, 2rem);
-}
-
-.lp-final p {
-  margin: 0 auto 1.6rem;
-  max-width: 58ch;
-  color: var(--lp-marine-texte);
-  line-height: 1.6;
-}
-
-.lp-cta-center {
-  justify-content: center;
-}
-
-.btn.lp-btn-invert {
-  background: transparent;
-  border-color: var(--lp-blanc-60);
-  color: var(--lp-blanc);
-}
-
-.btn.lp-btn-invert:hover {
-  background: var(--lp-blanc-12);
-}
-
-/* --------------------------------- Pied --------------------------------- */
-
-.lp-footer {
-  background: var(--lp-pied-fond);
-  color: var(--lp-pied-texte);
-  padding: 2rem 0 2.4rem;
-  padding-bottom: calc(2.4rem + env(safe-area-inset-bottom));
-  font-size: 0.88rem;
-}
-
-.lp-footer-inner {
-  display: grid;
-  gap: 0.9rem;
-}
-
-.lp-brand-footer {
-  color: var(--lp-blanc);
-  font-size: 1rem;
-}
-
-.lp-footer-note {
-  margin: 0;
-  max-width: 78ch;
-  line-height: 1.6;
-}
-
-.lp-footer-links {
-  display: flex;
-  gap: 1.2rem;
-}
-
-.lp-footer-links a {
-  color: var(--lp-pied-lien);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.lp-footer-links a:hover {
-  text-decoration: underline;
-}
-
-
-/* ------------------------- Roadmap et nouveautés ------------------------- */
-
-.lp-evolution {
+  width: 100%;
+  height: 50px;
+  padding: 0 1rem 0 7px;
+  border: 2px solid var(--line);
+  border-radius: 25px;
   background: var(--card);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 1.02rem;
+  text-align: left;
 }
 
-.lp-evolution-grid {
-  display: grid;
-  /* `min(…, 100%)` : sur un écran plus étroit que la colonne minimale, la
-     carte se réduit au lieu de faire défiler toute la page de côté. */
-  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
-  gap: 1.4rem;
-  align-items: start;
+button.lp-equipe:not(:disabled):hover {
+  border-color: var(--accent);
 }
 
-.lp-roadmap,
-.lp-changelog {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.2rem 1.25rem 1.3rem;
+.lp-equipe:disabled {
+  color: inherit;
+  cursor: default;
 }
 
-.lp-roadmap > h3,
-.lp-changelog > h3 {
-  margin: 0 0 0.3rem;
-  font-size: 1.08rem;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.lp-roadmap-note {
-  margin: 0 0 1rem;
-  color: var(--muted);
-  font-size: 0.86rem;
-  line-height: 1.5;
-}
-
-.lp-roadmap > ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 1.1rem;
-}
-
-.lp-roadmap > ul > li,
-.lp-changelog ul li {
-  display: flex;
-  gap: 0.65rem;
-  align-items: flex-start;
-}
-
-.lp-roadmap-icone,
-.lp-changelog ul li > span {
-  flex: none;
-  font-size: 1.15rem;
-  line-height: 1.3;
-}
-
-.lp-roadmap strong,
-.lp-changelog strong {
-  display: block;
-  font-size: 0.97rem;
-  margin-bottom: 0.15rem;
-}
-
-.lp-roadmap p,
-.lp-changelog p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.lp-roadmap-lien {
-  display: inline-block;
-  margin-top: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.lp-roadmap-lien:hover {
-  text-decoration: underline;
-}
-
-.lp-changelog details {
-  border-top: 1px solid var(--line);
-}
-
-.lp-changelog details:first-of-type {
-  border-top: 0;
-}
-
-.lp-changelog summary {
-  cursor: pointer;
-  padding: 0.7rem 0;
-  list-style: none;
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-}
-
-.lp-changelog summary::-webkit-details-marker {
-  display: none;
-}
-
-.lp-changelog summary::before {
-  content: '';
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-right: 2px solid var(--accent);
-  border-bottom: 2px solid var(--accent);
-  transform: rotate(-45deg);
-  transition: transform 0.15s;
-}
-
-.lp-changelog details[open] summary::before {
-  transform: rotate(45deg);
-}
-
-.lp-changelog summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.lp-version {
+.lp-equipe[aria-pressed='true'] {
+  border-color: var(--accent);
   font-weight: 700;
+}
+
+.lp-partie:has([aria-pressed='true']) .lp-equipe[aria-pressed='false'] {
+  color: var(--muted);
+}
+
+.lp-partie:has([aria-pressed='true']) [aria-pressed='false'] .lp-boule circle {
+  fill: var(--lp-boule-gris);
+}
+
+.lp-equipe-vide {
+  background: transparent;
+  border-style: dashed;
+}
+
+.lp-equipe-nom {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-equipe b {
   font-variant-numeric: tabular-nums;
 }
 
-.lp-changelog summary small {
+.lp-pastille,
+.lp-pastille-vide {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.lp-pastille-vide {
+  background: var(--line);
+}
+
+/* Une équipe qui arrive dans une partie y roule. */
+.lp-anime .lp-pastille {
+  animation: lp-roule 0.45s ease-out;
+}
+
+@keyframes lp-roule {
+  from {
+    transform: translateX(-46px) rotate(-200deg);
+    opacity: 0;
+  }
+}
+
+.lp-qualifies {
+  position: absolute;
+  left: 78%;
+  width: 22%;
+  top: 0;
+  height: 100%;
+}
+
+.lp-qualifie {
+  position: absolute;
+  top: 56px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  height: 68px;
+  padding: 0 1rem;
+  border-radius: 34px;
+  background: var(--accent-soft);
   color: var(--muted);
-  font-size: 0.82rem;
+  transition: background 0.3s, color 0.3s;
 }
 
-.lp-changelog details ul {
-  list-style: none;
-  margin: 0 0 0.9rem;
-  padding: 0;
-  display: grid;
-  gap: 0.8rem;
+.lp-qualifie + .lp-qualifie {
+  top: 276px;
 }
 
-/* --------------------------- Révélation au défilement --------------------- */
-
-/*
- * Le masquage n'existe que si la racine porte `lp-anime`, posée au rendu quand
- * le navigateur sait observer et que l'utilisateur n'a pas demandé moins
- * d'animations. Sans JavaScript, la classe n'apparaît jamais et la page reste
- * entièrement visible : une page dont le contenu attend un observateur pour
- * s'afficher est une page qui disparaît au premier incident.
- */
-.lp-anime [data-revele] {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+/* Le but, à la place qu'il a dans le logo. */
+.lp-qualifie::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--terra);
+  border: 4px solid var(--lp-fond);
+  transform: scale(0);
+  transition: transform 0.3s ease-out 0.25s;
 }
 
-.lp-anime [data-revele].lp-vu {
-  opacity: 1;
+.lp-qualifie-connu {
+  background: var(--accent);
+  color: var(--card);
+  font-weight: 700;
+}
+
+.lp-qualifie-connu::after {
   transform: none;
 }
 
-/* Un léger décalage d'une carte à l'autre : la grille s'installe au lieu
-   d'apparaître d'un bloc. */
-.lp-anime .lp-famille:nth-child(2n) {
-  transition-delay: 0.05s;
+.lp-qualifie-connu .lp-boule circle {
+  fill: var(--card);
 }
 
-.lp-anime .lp-famille:nth-child(3n) {
-  transition-delay: 0.1s;
+.lp-qualifie-connu .lp-boule path {
+  stroke: var(--accent);
 }
 
-.lp-anime .lp-offline-item:nth-child(2),
-.lp-anime .lp-steps li:nth-child(2) {
-  transition-delay: 0.06s;
+.lp-qualifie-connu .lp-boule text {
+  fill: var(--accent);
 }
 
-.lp-anime .lp-offline-item:nth-child(3),
-.lp-anime .lp-steps li:nth-child(3) {
-  transition-delay: 0.12s;
+.lp-qualifie-rang {
+  font: 800 1.35rem var(--font-titre);
+  min-width: 2.1rem;
 }
 
-.lp-anime .lp-steps li:nth-child(4) {
-  transition-delay: 0.18s;
+.lp-poule-pied {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  min-height: 3.2rem;
 }
 
-/* ------------------------------ Reliefs au survol ------------------------- */
-
-.lp-usage,
-.lp-shot {
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+.lp-poule-pied p {
+  margin: 0;
+  font-weight: 600;
 }
 
-.lp-usage:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
+.lp .lp-poule-pied .btn {
+  background: transparent;
+  border-color: var(--line);
+  padding: 0.55rem 1rem;
 }
 
-.lp-shot:hover {
-  box-shadow: var(--lp-ombre-survol);
-}
-
-.btn.lp-btn-lg {
-  transition: transform 0.15s ease;
-}
-
-.btn.lp-btn-lg:hover {
-  transform: translateY(-1px);
-}
-
-/* -------------------------------- Mobile -------------------------------- */
-
-
-@media (max-width: 780px) {
-  /* La navigation par ancres est un raccourci : sur mobile les CTA passent
-     d'abord, la page se parcourt au pouce. */
-  .lp-nav {
-    display: none;
-  }
-
-  .lp-header-cta {
-    margin-left: auto;
-  }
-
-  .lp-hero {
-    padding-top: 2.2rem;
-  }
-
-  .lp-hero h1 {
-    max-width: none;
-  }
-
-  .lp-cta .btn {
-    width: 100%;
-  }
-
-  .lp-section {
-    padding: 2.4rem 0;
-  }
-
-  .lp-shot-wide,
-  .lp-shot-dark {
-    margin-top: 1.8rem;
-  }
-
-  /* Les captures ont une version mobile (voir <picture>) : plus besoin de
-     faire défiler une copie d'écran d'ordinateur réduite à une texture. */
-  .lp-shot picture {
-    display: block;
-  }
-}
-
-@media (max-width: 560px) {
-  .lp-brand span {
-    /* Le nom du produit est repris juste en dessous par le titre : dans
-       l'en-tête, la place va aux deux boutons, qui ne doivent pas se casser. */
-    display: none;
-  }
-
-  .lp-header-cta .btn {
-    white-space: nowrap;
-  }
-}
-
-/* Titres équilibrés, paragraphes sans mot orphelin en dernière ligne. */
-.lp h1,
-.lp h2,
-.lp h3 {
-  text-wrap: balance;
-}
-
-.lp p,
-.lp li {
-  text-wrap: pretty;
-}
-
-.lp a {
-  text-underline-offset: 0.18em;
-}
-
-/* Liens de suivi de la feuille de route : une ligne de 15 px de haut se rate
-   au doigt. La zone tactile s'agrandit sans déplacer le texte. */
-.lp-roadmap-lien {
-  display: inline-block;
-  padding: 0.45rem 0;
-  margin: 0 0 -0.3rem;
-}
-
-/* ---------------------- Quatre gestes, puis l'inventaire ----------------- */
+/* ----------------------------- Quatre gestes ----------------------------- */
 
 .lp-gestes {
   list-style: none;
-  margin: 0 0 1.6rem;
+  margin: 2.6rem 0 3.2rem;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-  gap: 1.6rem;
-  counter-reset: geste;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.2rem;
 }
 
 .lp-geste {
-  counter-increment: geste;
-  padding-top: 0.9rem;
-  border-top: 3px solid var(--accent);
+  position: relative;
 }
 
-.lp-geste-icone {
-  width: 1.7rem;
-  height: 1.7rem;
-  color: var(--accent);
-  margin-bottom: 0.5rem;
+.lp-geste > svg {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  margin-bottom: 1.2rem;
+}
+
+/* D'un geste au suivant, la courbe d'une demi-portée. */
+.lp-geste > .lp-portee {
+  position: absolute;
+  left: calc(100% - 1.9rem);
+  top: 2.6rem;
+  width: 3.4rem;
+}
+
+.lp-portee path {
+  fill: none;
+  stroke: var(--terra);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 8;
 }
 
 .lp-geste h3 {
-  font-size: 1.15rem;
-  margin: 0 0 0.35rem;
-}
-
-.lp-geste h3::before {
-  content: counter(geste) '. ';
-  color: var(--muted);
-  font-weight: 600;
+  font-size: 1.3rem;
+  margin: 0 0 0.3rem;
 }
 
 .lp-geste p {
   margin: 0;
   color: var(--muted);
-  line-height: 1.6;
+  line-height: 1.5;
 }
+
+.lp-d-papier {
+  fill: var(--card);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.lp-d-plein {
+  fill: var(--accent);
+}
+
+.lp-d-ecran {
+  fill: var(--lp-nuit);
+}
+
+.lp-d-trait {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.lp-d-tableau {
+  fill: none;
+  stroke: var(--lp-lisere-blanc);
+  stroke-width: 2.5;
+}
+
+.lp-d-chiffre {
+  fill: var(--ink);
+  font: 800 46px var(--font-titre);
+}
+
+.lp-d-chiffre-clair {
+  fill: var(--card);
+}
+
+/* Les quatre gestes s'enchaînent une fois, quand la rangée arrive à l'écran.
+   Le masquage n'existe que sous `lp-anime`, posée au rendu : sans script ou
+   avec moins d'animations, tout est visible d'emblée. */
+.lp-anime .lp-gestes > li {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.lp-anime .lp-gestes.lp-vu > li {
+  opacity: 1;
+}
+
+.lp-anime .lp-gestes > li:nth-child(2) { transition-delay: 0.3s; }
+.lp-anime .lp-gestes > li:nth-child(3) { transition-delay: 0.6s; }
+.lp-anime .lp-gestes > li:nth-child(4) { transition-delay: 0.9s; }
 
 .lp-inventaire {
   border-top: 1px solid var(--line);
@@ -967,48 +820,626 @@
   padding: 0.4rem 0 1.2rem;
 }
 
-/* Marque : logo complet dans l'en-tête, icône seule quand la place va aux
-   deux boutons ; en blanc sur le pied de page sombre. */
-.lp-brand .boule-logo {
+.lp-familles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Colonnes « en maçonnerie » : dix familles de longueurs inégales laissaient,
+     en grille, des trous sous les cartes courtes et une carte seule en bas. */
+  columns: 3 300px;
+  column-gap: 1rem;
+}
+
+.lp-famille {
+  padding: 0.6rem 0 1rem;
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+.lp-famille-icone {
+  display: block;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-bottom: 0.6rem;
+  color: var(--accent);
+}
+
+.lp-famille h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+}
+
+.lp-famille ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lp-famille ul li {
+  position: relative;
+  padding-left: 1.05rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* Une puce dessinée plutôt que la puce native : elle s'aligne sur la première
+   ligne même quand le texte en fait trois. */
+.lp-famille ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ------------------------------- Hors ligne ------------------------------- */
+
+.lp-reseau {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  margin-top: 2.6rem;
+}
+
+.lp-appareil {
+  background: var(--card);
+  border: 3px solid var(--accent);
+  border-radius: 26px;
+  padding: 1.4rem 1.5rem 1.2rem;
+}
+
+.lp-appareil-distant {
+  border-color: var(--line);
+  transition: border-color 0.3s 0.9s;
+}
+
+.lp-reseau-ok .lp-appareil-distant {
+  border-color: var(--accent);
+}
+
+.lp-appareil h3 {
+  font-size: 1.2rem;
+  margin: 0 0 0.6rem;
+}
+
+.lp-appareil ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lp-appareil li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lp-appareil b {
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-anime .lp-reseau-ok .lp-appareil-distant b {
+  animation: lp-arrive 0.3s calc(0.75s + var(--rang) * 0.2s) backwards;
+}
+
+@keyframes lp-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.lp-temoin {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  font-weight: 600;
+  color: var(--lp-attente);
+}
+
+.lp-temoin span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lp-reseau-ok .lp-temoin {
+  color: var(--lp-ok);
+}
+
+.lp-liaison {
+  display: grid;
+  justify-items: center;
+  gap: 1.4rem;
+}
+
+.lp-liaison-fil {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  /* Le fil coupé au milieu, comme la strie coupe la boule. */
+  background:
+    linear-gradient(var(--line), var(--line)) left center / 36% 4px no-repeat,
+    linear-gradient(var(--line), var(--line)) right center / 36% 4px no-repeat;
+}
+
+.lp-reseau-ok .lp-liaison-fil {
+  background: linear-gradient(var(--accent), var(--accent)) center / 100% 4px no-repeat;
+}
+
+.lp-liaison-fil i {
+  position: absolute;
+  top: 0;
+  left: calc(8px + var(--rang) * 24px);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--terra);
+}
+
+.lp-reseau-ok .lp-liaison-fil i {
+  left: calc(100% - 20px);
+  opacity: 0;
+  transition:
+    left 0.8s ease-in calc((2 - var(--rang)) * 0.2s),
+    opacity 0.1s calc(0.75s + (2 - var(--rang)) * 0.2s);
+}
+
+.lp-interrupteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.lp-interrupteur span {
+  width: 60px;
+  height: 34px;
+  border-radius: 17px;
+  background: var(--lp-boule-gris);
+  transition: background 0.2s;
+}
+
+.lp-interrupteur span::before {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 4px;
+  border-radius: 50%;
+  background: var(--card);
+  transition: transform 0.2s ease-out;
+}
+
+.lp-interrupteur[aria-checked='true'] span {
+  background: var(--accent);
+}
+
+.lp-interrupteur[aria-checked='true'] span::before {
+  transform: translateX(26px);
+}
+
+/* --------------------------------- Écrans -------------------------------- */
+
+.lp-ecrans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem;
+  margin-top: 2.4rem;
+}
+
+.lp-ecrans figure {
+  margin: 0;
+}
+
+.lp-shot {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
+}
+
+.lp-shot-nuit {
+  border-color: var(--lp-nuit);
+  background: var(--lp-nuit);
+}
+
+.lp-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Les deux captures n'ont pas tout à fait le même format. */
+  aspect-ratio: 1200 / 659;
+  object-fit: cover;
+  object-position: top;
+}
+
+.lp-ecrans figcaption {
+  margin-top: 0.8rem;
+  font-weight: 600;
+}
+
+/* ------------------------------- Deux usages ------------------------------ */
+
+.lp-usages {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+}
+
+/* L'officiel contient l'amical : un cercle dans l'autre. */
+.lp-cercles {
+  border: 3px solid var(--terra);
+  border-radius: 48px;
+  padding: 1rem 1rem 1.7rem;
+}
+
+.lp-cercle {
+  border: 3px solid var(--accent);
+  border-radius: 34px;
+  background: var(--card);
+  padding: 1.4rem 1.5rem 1.5rem;
+  margin-bottom: 1.4rem;
+}
+
+.lp-cercles h3 {
+  font-size: 1.25rem;
+  margin: 0 0 0.8rem;
+}
+
+.lp-cercles > h3,
+.lp-cercles > ul {
+  margin-left: 1.6rem;
+  margin-right: 1.6rem;
+}
+
+.lp-cercles ul {
+  list-style: none;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.lp-cercles li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lp-cercles li::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--terra);
+}
+
+.lp-cercle li::before {
+  background: var(--accent);
+}
+
+/* ------------------------- Questions et nouveautés ------------------------ */
+
+.lp-reponses {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 4rem;
+}
+
+#evolution {
+  scroll-margin-top: 6rem;
+}
+
+.lp-plis details {
+  border-bottom: 1px solid var(--line);
+}
+
+.lp-plis summary {
+  cursor: pointer;
+  padding: 0.95rem 0;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.lp-plis summary::-webkit-details-marker {
   display: none;
 }
 
-.lp-brand .logo-treizero {
-  height: 1.8rem;
+.lp-plis summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
 }
 
-@media (max-width: 560px) {
-  .lp-brand:not(.lp-brand-footer) .logo-treizero {
+.lp-plis details[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.lp-plis small {
+  margin-left: 0.6rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.lp-plis p {
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+  color: var(--muted);
+  line-height: 1.55;
+  max-width: 58ch;
+}
+
+.lp-plis ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.4rem;
+}
+
+.lp-plis li p {
+  padding-left: 0;
+}
+
+.lp-chantier-titre {
+  font-size: 1.15rem;
+  margin: 1.8rem 0 0.4rem;
+}
+
+.lp-chantier {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lp-chantier li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--accent);
+}
+
+.lp-chantier a {
+  color: inherit;
+  font-weight: 600;
+  padding: 0.6rem 0;
+  text-underline-offset: 0.18em;
+}
+
+/* ------------------------------ Appel final ------------------------------ */
+
+.lp-final {
+  padding: 4rem 0;
+}
+
+.lp-final .lp-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4rem 2rem;
+}
+
+.lp-final h2 {
+  margin: 0;
+}
+
+/* --------------------------------- Pied --------------------------------- */
+
+.lp-footer {
+  background: var(--card);
+  color: var(--muted);
+  padding: 2.2rem 0 calc(2.2rem + env(safe-area-inset-bottom));
+  font-size: 0.92rem;
+}
+
+.lp-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem 2.5rem;
+}
+
+.lp-footer-note {
+  flex: 1 1 24rem;
+  margin: 0;
+  max-width: 58ch;
+  line-height: 1.55;
+}
+
+.lp-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+}
+
+.lp-footer-links a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.6rem 0;
+}
+
+.lp-footer-links a:hover {
+  text-decoration: underline;
+}
+
+/* -------------------------------- Mobile -------------------------------- */
+
+@media (max-width: 900px) {
+  /* La navigation par ancres est un raccourci : sur mobile les CTA passent
+     d'abord, la page se parcourt au pouce. */
+  .lp-nav {
     display: none;
   }
 
-  .lp-brand .boule-logo {
-    display: block;
-    width: 32px;
-    height: 32px;
+  .lp-header-cta {
+    margin-left: auto;
+  }
+
+  .lp-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 3.2rem 2rem 3.4rem;
+  }
+
+  .lp-mene {
+    max-width: 30rem;
+  }
+
+  .lp-section {
+    padding: 3.6rem 0;
+  }
+
+  /* La poule se lit de haut en bas, deux parties par rangée ; les titres
+     portent l'enchaînement et les fils disparaissent. */
+  .lp-poule-plan {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.7rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .lp-fils {
+    display: none;
+  }
+
+  .lp-partie,
+  .lp-qualifies,
+  .lp-qualifie,
+  .lp-qualifie + .lp-qualifie {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .lp-partie-barrage {
+    grid-column: 1 / -1;
+    width: calc(50% - 0.35rem);
+    justify-self: center;
+  }
+
+  .lp-qualifies {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .lp-qualifie {
+    min-height: 58px;
+    padding: 0 0.8rem;
+    gap: 0.45rem;
+  }
+
+  .lp-qualifie-rang {
+    min-width: 0;
+  }
+
+  .lp-gestes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8rem;
+    margin: 2rem 0 2.4rem;
+  }
+
+  .lp-geste {
+    display: grid;
+    grid-template-columns: 8.4rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .lp-geste > svg {
+    margin: 0;
+  }
+
+  .lp-geste > .lp-portee {
+    display: none;
+  }
+
+  .lp-reseau {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+    margin-top: 2rem;
+  }
+
+  .lp-usages,
+  .lp-reponses {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.2rem;
   }
 }
 
-.lp-brand-footer .logo-treizero {
-  color: var(--lp-blanc);
+@media (max-width: 780px) {
+  /* Les captures ont une version mobile (voir <picture>). */
+  .lp-ecrans {
+    gap: 0.9rem;
+  }
+
+  .lp-shot img {
+    aspect-ratio: 390 / 700;
+  }
 }
 
-.lp-brand-footer .marque-rouge {
-  fill: var(--marque-rouge-clair);
+@media (max-width: 560px) {
+  .lp-header-cta .btn {
+    white-space: nowrap;
+  }
+
+  .lp-cta {
+    width: 100%;
+  }
+
+  .lp-cta .btn {
+    width: 100%;
+  }
+
+  .lp-equipe {
+    padding-right: 0.7rem;
+    gap: 0.45rem;
+  }
+
+  .lp-marqueur-carte {
+    --h: 3.4rem;
+    width: 3rem;
+  }
+
+  .lp-marqueur b {
+    font-size: 2rem;
+  }
 }
 
-/* Légendes des captures : une ligne de 130 caractères se lit mal, la mesure
-   se limite à celle d'un paragraphe. */
-.lp-shot figcaption {
-  padding-right: max(1rem, calc(100% - 78ch));
-}
-
-/* Mesure de lecture : les réponses de la FAQ, les chapeaux de section et la
-   mention du pied de page dépassaient 100 caractères par ligne. Un `ch` vaut
-   la largeur du « 0 », plus large qu'une lettre moyenne : 58ch donnent environ
-   78 caractères réels. */
-.lp-faq-list p,
-.lp-section-lead,
-.lp-footer-note {
-  max-width: 58ch;
+/* Très petits téléphones : les noms des équipes tiennent encore en entier. */
+@media (max-width: 360px) {
+  .lp-equipe {
+    padding-right: 0.55rem;
+    gap: 0.3rem;
+    font-size: 0.88rem;
+  }
 }

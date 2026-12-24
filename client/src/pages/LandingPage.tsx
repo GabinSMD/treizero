@@ -12,8 +12,18 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { BouleLogo, LogoTreizero } from '../components/BouleLogo';
+import {
+  DemiPortee,
+  DessinAfficher,
+  DessinInscrire,
+  DessinSaisir,
+  DessinTirer,
+} from '../components/vitrine/DessinsGestes';
+import { PouleAJouer } from '../components/vitrine/PouleAJouer';
+import { SchemaHorsLigne } from '../components/vitrine/SchemaHorsLigne';
+import { TerrainAccueil } from '../components/vitrine/TerrainAccueil';
 import { JOURNAL } from '../help/nouveautes';
 import { ROADMAP, lienIssue } from '../help/roadmap';
 import '../landing.css';
@@ -74,11 +84,43 @@ function animationsPossibles(): boolean {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Les quatre gestes de la journée : ce qu'un bénévole fait réellement. */
+const GESTES: { dessin: ComponentType; titre: string; texte: string }[] = [
+  {
+    dessin: DessinInscrire,
+    titre: 'Inscrire',
+    texte: 'À la table, ou en ligne par les équipes elles-mêmes.',
+  },
+  {
+    dessin: DessinTirer,
+    titre: 'Tirer',
+    texte: 'Un bouton, et les équipes d’un même club sont séparées.',
+  },
+  {
+    dessin: DessinSaisir,
+    titre: 'Saisir les scores',
+    texte: 'Le numéro de l’équipe, le score, c’est tout.',
+  },
+  {
+    dessin: DessinAfficher,
+    titre: 'Afficher',
+    texte: 'En direct sur l’écran du club et les téléphones.',
+  },
+];
+
+/** Ce que voit tout organisateur, puis ce que le mode fédéral ajoute. */
+const TOUJOURS = ['Inscriptions', 'Tirage', 'Poules', 'Tableaux', 'Scores', 'Indemnités'];
+const FEDERAL = [
+  'Contrôle des licences',
+  'Catégories fédérales',
+  'Championnat des clubs',
+  'Feuilles de match',
+];
+
 /** Une famille de fonctionnalités : un pictogramme, un titre, ce qu'elle couvre. */
 interface Famille {
   icone: LucideIcon;
   titre: string;
-  chapeau: string;
   points: string[];
 }
 
@@ -89,39 +131,10 @@ interface Famille {
  * là qu'on tient le compte, et une vitrine qui en montre le tiers laisse croire
  * à un logiciel trois fois plus petit qu'il n'est.
  */
-/** Les quatre gestes de la journée : ce qu'un bénévole fait réellement. */
-const GESTES: { icone: LucideIcon; titre: string; texte: string }[] = [
-  {
-    icone: ClipboardList,
-    titre: 'Inscrire',
-    texte:
-      'Les noms des joueurs, un clic, l’équipe a son numéro. Ou les équipes s’inscrivent elles-mêmes depuis un lien.',
-  },
-  {
-    icone: Dices,
-    titre: 'Tirer',
-    texte:
-      'Un bouton tire les poules ou le tableau, en séparant les équipes d’un même club, et attribue les terrains.',
-  },
-  {
-    icone: PenLine,
-    titre: 'Saisir les scores',
-    texte:
-      'Vous tapez le numéro de l’équipe et le score. La suite — barrage, qualifiés, tour suivant — se construit toute seule.',
-  },
-  {
-    icone: Tv,
-    titre: 'Afficher les résultats',
-    texte:
-      'Poules, tableau et classement s’affichent en direct sur l’écran du club et sur le téléphone des joueurs.',
-  },
-];
-
 const FAMILLES: Famille[] = [
   {
     icone: Dices,
     titre: 'Formules et tirages',
-    chapeau: 'Chaque formule avec ses règles, pas une approximation commune.',
     points: [
       'Poules puis élimination, élimination directe, formules fédérales A-B-C, formule par groupes',
       'Mêlée tournante, système suisse, championnat toutes rondes',
@@ -134,7 +147,6 @@ const FAMILLES: Famille[] = [
   {
     icone: Trophy,
     titre: 'Poules, tableaux, classements',
-    chapeau: 'L’enchaînement se construit tout seul, au fil des scores.',
     points: [
       'Poules de 4 complétées par des poules de 3, gagnants / perdants / barrage',
       'Qualifiés entrant au tableau au fil des poules, sans attendre la dernière',
@@ -148,7 +160,6 @@ const FAMILLES: Famille[] = [
   {
     icone: PenLine,
     titre: 'La table de marque',
-    chapeau: 'Ce qu’on fait cent fois dans une journée doit être rapide et rattrapable.',
     points: [
       'Saisie contrôlée : 13 points, pas de match nul',
       'Saisie rapide au numéro d’équipe, sans chercher la partie',
@@ -162,7 +173,6 @@ const FAMILLES: Famille[] = [
   {
     icone: ClipboardList,
     titre: 'Inscriptions',
-    chapeau: 'La file d’attente du matin est le vrai goulot d’étranglement.',
     points: [
       'Équipes numérotées, joueurs avec numéro de licence facultatif',
       'Import d’une liste d’inscrits en CSV (manuel §3.B.10.B)',
@@ -175,7 +185,6 @@ const FAMILLES: Famille[] = [
   {
     icone: Tv,
     titre: 'Suivre et partager',
-    chapeau: 'Les joueurs cherchent l’information ; autant la leur donner.',
     points: [
       'Affichage TV ou vidéoprojecteur : page en lecture seule, grandes polices, en direct',
       'Lien public par concours, révocable, avec QR code à afficher au boulodrome',
@@ -187,7 +196,6 @@ const FAMILLES: Famille[] = [
   {
     icone: Printer,
     titre: 'Tout ce qui s’imprime',
-    chapeau: 'Le papier reste roi au boulodrome, et la mise en page le sait.',
     points: [
       'Feuilles de poules officielles, tickets de parties à distribuer',
       'Liste des inscrits, liste des capitaines',
@@ -198,7 +206,6 @@ const FAMILLES: Famille[] = [
   {
     icone: Medal,
     titre: 'Concours fédéraux',
-    chapeau: 'Le manuel de l’arbitrage et des concours, appliqué à la lettre.',
     points: [
       'Contrôle des licences, dépôt équipe par équipe',
       'Critères d’âge, de sexe et de classification, catégories fédérales',
@@ -211,7 +218,6 @@ const FAMILLES: Famille[] = [
   {
     icone: FolderOpen,
     titre: 'La saison du club',
-    chapeau: 'Un concours n’est pas un événement isolé.',
     points: [
       'Palmarès du club et classement des clubs',
       'Catégories et vue « journée » : plusieurs concours le même jour, rangés',
@@ -224,7 +230,6 @@ const FAMILLES: Famille[] = [
   {
     icone: Users,
     titre: 'À plusieurs, sur plusieurs appareils',
-    chapeau: 'Une table de marque, ce n’est jamais une seule personne.',
     points: [
       'Codes d’invitation (7 jours) pour rejoindre le club',
       'Même compte sur l’ordinateur de la table de marque et la tablette du terrain',
@@ -235,7 +240,6 @@ const FAMILLES: Famille[] = [
   {
     icone: GraduationCap,
     titre: 'Prise en main',
-    chapeau: 'Un bénévole doit pouvoir tenir un concours sans avoir lu de mode d’emploi.',
     points: [
       'Création guidée en trois étapes, formules décrites en langage de joueur',
       'Bandeau « prochaine étape » : chaque concours dit où il en est et ce qui vient',
@@ -247,81 +251,31 @@ const FAMILLES: Famille[] = [
   },
 ];
 
-/** Le déroulé d’une journée, tel qu’il se vit. */
-const STEPS: { title: string; body: string }[] = [
-  {
-    title: 'La veille, au club',
-    body:
-      'Vous créez le concours en trois étapes et saisissez les inscriptions — ' +
-      'ou vous ouvrez le lien public et laissez les équipes s’inscrire ' +
-      'elles-mêmes, à valider d’un clic.',
-  },
-  {
-    title: 'Au boulodrome, sans réseau',
-    body:
-      'Vous ouvrez l’application comme d’habitude, même sans connexion. Tirage des ' +
-      'poules, impression des feuilles, saisie des scores, génération du ' +
-      'tableau, consolante — tout fonctionne hors connexion.',
-  },
-  {
-    title: 'Sur l’écran du club',
-    body:
-      'La page d’affichage montre poules et tableaux en direct. Les joueurs ' +
-      'regardent l’écran au lieu de venir demander à la table de marque.',
-  },
-  {
-    title: 'Au retour du réseau',
-    body:
-      'Les modifications partent, celles des autres appareils arrivent. Le ' +
-      'compteur dit ce qui reste en attente : une saisie n’est annoncée ' +
-      'sauvegardée qu’une fois réellement enregistrée en ligne.',
-  },
-];
-
 /** Questions qu’un club se pose avant d’essayer. */
 const FAQ: { q: string; a: string }[] = [
   {
     q: 'Faut-il créer un compte pour essayer ?',
-    a:
-      'Non. Le mode invité ouvre l’application immédiatement ; les concours ' +
-      'restent sur l’appareil. Si vous créez un compte ensuite, l’application ' +
-      'propose de les y rattacher plutôt que de les perdre.',
+    a: 'Non. Vos concours restent alors sur l’appareil, et vous pourrez les rattacher à un compte plus tard.',
   },
   {
     q: 'Où sont mes données ?',
-    a:
-      'D’abord dans le navigateur de l’appareil — c’est ce qui permet de ' +
-      'travailler sans réseau. Avec un compte club, elles sont aussi répliquées ' +
-      'sur le serveur : le second appareil du club les voit, et la perte d’une ' +
-      'tablette ne perd pas le concours.',
+    a: 'Sur l’appareil, ce qui permet de travailler sans réseau. Avec un compte club, elles sont aussi copiées sur le serveur : perdre une tablette ne perd pas le concours.',
   },
   {
     q: 'Faut-il installer un logiciel ?',
-    a:
-      'Non, un navigateur suffit. Sur mobile et tablette, l’application peut ' +
-      's’ajouter à l’écran d’accueil et s’ouvrir en plein écran, comme une ' +
-      'application installée.',
+    a: 'Non, un navigateur suffit. Sur téléphone et tablette, vous pouvez l’ajouter à l’écran d’accueil.',
   },
   {
-    q: 'Plusieurs personnes peuvent-elles tenir la table de marque ?',
-    a:
-      'Oui. Un code d’invitation fait rejoindre le club, et tous les appareils ' +
-      'connectés au même compte voient les mêmes données — l’ordinateur de la ' +
-      'table de marque comme la tablette du terrain.',
+    q: 'Peut-on tenir la table à plusieurs ?',
+    a: 'Oui. Un code d’invitation fait rejoindre le club, et chaque appareil voit les mêmes concours.',
   },
   {
-    q: 'Et si le concours a déjà commencé quand une équipe se désiste ?',
-    a:
-      'Le forfait se déclare sans casser le tirage, et la correction d’un score ' +
-      'déjà saisi réinitialise proprement ce qui en dépendait — au lieu de ' +
-      'laisser un tableau à moitié faux.',
+    q: 'Et si une équipe se désiste après le tirage ?',
+    a: 'Vous déclarez le forfait, et le tirage ne bouge pas.',
   },
   {
     q: 'Est-ce un logiciel officiel de la FFPJP ?',
-    a:
-      'Non. L’application applique les règles du manuel de l’arbitrage et des ' +
-      'concours, mais elle est indépendante : elle n’est ni éditée ni validée ' +
-      'par la fédération.',
+    a: 'Non. Il applique les règles du manuel de l’arbitrage et des concours, mais il est indépendant de la fédération.',
   },
 ];
 
@@ -340,7 +294,6 @@ function Capture({
   largeurMobile,
   hauteurMobile,
   alt,
-  differee = true,
 }: {
   nom: string;
   largeur: number;
@@ -348,7 +301,6 @@ function Capture({
   largeurMobile: number;
   hauteurMobile: number;
   alt: string;
-  differee?: boolean;
 }) {
   return (
     <picture>
@@ -362,7 +314,7 @@ function Capture({
         src={`/vitrine/${nom}.webp`}
         width={largeur}
         height={hauteur}
-        loading={differee ? 'lazy' : undefined}
+        loading="lazy"
         decoding="async"
         alt={alt}
       />
@@ -391,9 +343,8 @@ export function LandingPage() {
           <nav className="lp-nav" aria-label="Sections de la page">
             <a href="#fonctionnalites">Fonctionnalités</a>
             <a href="#hors-ligne">Hors ligne</a>
-            <a href="#deroule">Le jour J</a>
-            <a href="#evolution">Nouveautés</a>
             <a href="#questions">Questions</a>
+            <a href="#evolution">Nouveautés</a>
           </nav>
           <div className="lp-header-cta">
             <a className="btn btn-sm" href="/login">
@@ -409,98 +360,44 @@ export function LandingPage() {
       <main>
         <section className="lp-hero">
           <div className="lp-container lp-hero-inner">
-            <h1>Vos concours de pétanque, même sans réseau.</h1>
-            <p className="lp-lead">
-              De l’inscription au palmarès, tout se fait sur place, au boulodrome.
-            </p>
-            <div className="lp-cta">
-              {/* L'essai d'abord : la démonstration convainc mieux qu'un formulaire,
-                  et les concours créés en invité se rattachent ensuite au compte. */}
-              <a className="btn btn-primary lp-btn-lg" href="/demo">
-                Essayer la démo
-              </a>
-              <a className="btn lp-btn-lg" href="/login?mode=inscription">
-                Créer un compte club
-              </a>
-            </div>
-            <p className="lp-cta-note">
-              Un concours d’exemple s’ouvre <strong>immédiatement</strong>, sans compte
-              et sur votre appareil seulement. Rien à installer : tout se passe dans le
-              navigateur, sur l’ordinateur comme sur la tablette du terrain.
-            </p>
-          </div>
-          <div className="lp-container">
-            <figure className="lp-shot lp-shot-hero">
-              <div className="lp-shot-bar" aria-hidden>
-                <span />
-                <span />
-                <span />
+            <div className="lp-hero-texte">
+              <h1>Vos concours de pétanque, même sans réseau.</h1>
+              <p className="lp-lead">De l’inscription au palmarès, au boulodrome.</p>
+              <div className="lp-cta">
+                {/* L'essai d'abord : la démonstration convainc mieux qu'un formulaire,
+                    et les concours créés en invité se rattachent ensuite au compte. */}
+                <a className="btn btn-primary lp-btn-lg lp-btn-but" href="/demo">
+                  Essayer la démo
+                </a>
+                <a className="btn lp-btn-lg" href="/login?mode=inscription">
+                  Créer un compte club
+                </a>
               </div>
-              <Capture
-                nom="tableau"
-                largeur={1280}
-                hauteur={760}
-                largeurMobile={390}
-                hauteurMobile={844}
-                differee={false}
-                alt="Le tableau final d’un concours en doublettes : demi-finales et finale
-                  avec les scores, le vainqueur annoncé en tête, et l’indicateur
-                  « hors ligne » avec les modifications en attente de synchronisation."
-              />
-            </figure>
+              <p className="lp-cta-note">La démo s’ouvre sans compte ni installation.</p>
+            </div>
+            <TerrainAccueil />
           </div>
         </section>
 
-        <section className="lp-section lp-offline" id="hors-ligne">
+        <section className="lp-section" id="poule">
           <div className="lp-container">
-            <h2 data-revele>
-              Le réseau manque au boulodrome. L’application n’en a pas besoin.
-            </h2>
-            <p className="lp-section-lead" data-revele>
-              Pas de réglage à activer ni de panne à craindre : avec ou sans réseau,
-              l’application se comporte de la même façon.
-            </p>
-            <div className="lp-offline-grid">
-              <div className="lp-offline-item" data-revele>
-                <h3>Vous ne dépendez jamais du réseau</h3>
-                <p>
-                  Tirer les poules, saisir un score, lancer le tableau : tout répond
-                  tout de suite, que la connexion soit bonne, mauvaise ou absente.
-                </p>
-              </div>
-              <div className="lp-offline-item" data-revele>
-                <h3>Rien ne se perd si l’écran se ferme</h3>
-                <p>
-                  Le concours est enregistré sur l’appareil. Tablette éteinte, page
-                  rechargée, onglet fermé par erreur : vous le retrouvez là où vous
-                  l’aviez laissé.
-                </p>
-              </div>
-              <div className="lp-offline-item" data-revele>
-                <h3>Vous savez quand tout est sauvegardé</h3>
-                <p>
-                  Un témoin en haut de l’écran indique « Synchronisé », ou combien de
-                  saisies attendent encore le réseau. Dès qu’il revient, elles partent
-                  toutes seules et les autres appareils du club se mettent à jour.
-                </p>
-              </div>
-            </div>
+            <h2>Vous donnez le gagnant, la poule se construit</h2>
+            <PouleAJouer />
           </div>
         </section>
 
-        <section className="lp-section" id="fonctionnalites">
+        <section className="lp-section lp-section-blanche" id="fonctionnalites">
           <div className="lp-container">
-            <h2 data-revele>Quatre gestes, du matin au palmarès</h2>
-            <p className="lp-section-lead" data-revele>
-              Un bénévole qui n’a jamais ouvert l’application doit pouvoir tenir la
-              table de marque. Voici tout ce qu’il a à faire.
-            </p>
-            <ol className="lp-gestes">
-              {GESTES.map((g) => (
-                <li key={g.titre} className="lp-geste" data-revele>
-                  <g.icone className="lp-geste-icone" aria-hidden strokeWidth={1.75} />
-                  <h3>{g.titre}</h3>
-                  <p>{g.texte}</p>
+            <h2>Quatre gestes, du matin au palmarès</h2>
+            <ol className="lp-gestes" data-revele>
+              {GESTES.map((g, i) => (
+                <li key={g.titre} className="lp-geste">
+                  <g.dessin />
+                  <div>
+                    <h3>{g.titre}</h3>
+                    <p>{g.texte}</p>
+                  </div>
+                  {i < GESTES.length - 1 && <DemiPortee />}
                 </li>
               ))}
             </ol>
@@ -513,208 +410,163 @@ export function LandingPage() {
                 <span>
                   Tout ce que l’application sait faire
                   <small>
-                    {FAMILLES.length} familles, {FAMILLES.reduce((n, f) => n + f.points.length, 0)}{' '}
-                    fonctions, avec les références au manuel de l’arbitrage
+                    {FAMILLES.reduce((n, f) => n + f.points.length, 0)} fonctions, avec les
+                    références au manuel de l’arbitrage
                   </small>
                 </span>
               </summary>
-            <ul className="lp-familles">
-              {FAMILLES.map((f) => (
-                <li key={f.titre} className="lp-famille">
-                  <f.icone className="lp-famille-icone" aria-hidden strokeWidth={1.75} />
-                  <h3>{f.titre}</h3>
-                  <p className="lp-famille-chapeau">{f.chapeau}</p>
-                  <ul>
-                    {f.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
+              <ul className="lp-familles">
+                {FAMILLES.map((f) => (
+                  <li key={f.titre} className="lp-famille">
+                    <f.icone className="lp-famille-icone" aria-hidden strokeWidth={1.75} />
+                    <h3>{f.titre}</h3>
+                    <ul>
+                      {f.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
             </details>
-
-            <figure className="lp-shot lp-shot-wide" data-revele>
-              <Capture
-                nom="poules"
-                largeur={1280}
-                hauteur={1019}
-                largeurMobile={390}
-                hauteurMobile={844}
-                alt="Deux poules de quatre équipes terminées : 1ère partie, 2e partie,
-                  gagnants, perdants et barrage, chacune avec son terrain, son heure
-                  et son score ; les qualifiés 1er et 2e sont marqués."
-              />
-              <figcaption>
-                Une poule de 4 jusqu’au barrage : l’enchaînement se construit tout
-                seul au fil des scores, et les qualifiés se marquent d’eux-mêmes.
-              </figcaption>
-            </figure>
           </div>
         </section>
 
-        <section className="lp-section lp-usages">
+        <section className="lp-section" id="hors-ligne">
           <div className="lp-container">
-            <h2 data-revele>Deux usages, une seule application</h2>
-            <p className="lp-section-lead" data-revele>
-              Un club qui organise des concours amicaux n’a que faire du fichier des
-              licenciés ou du championnat des clubs. Un réglage les fait disparaître.
+            <h2>Pas de réseau au boulodrome ? Continuez.</h2>
+            <p className="lp-section-lead">
+              Tout s’enregistre sur l’appareil, et part tout seul au retour du réseau.
             </p>
-            <div className="lp-usages-grid">
-              <div className="lp-usage" data-revele>
-                <h3>Concours amicaux</h3>
-                <p>
-                  Mode fédéral décoché, il ne reste que ce qui sert : inscriptions,
-                  tirage, poules, tableaux, scores, indemnités. Ni fichier des
-                  licenciés, ni championnat des clubs, ni documents pour le comité.
-                </p>
-              </div>
-              <div className="lp-usage" data-revele>
-                <h3>Concours officiels</h3>
-                <p>
-                  Critères d’âge, de sexe et de classification, contrôle des licences,
-                  catégories fédérales, championnat des clubs et feuilles de match. Le
-                  réglage ne change que l’affichage : un concours déclaré officiel
-                  continue de contrôler ses licences.
-                </p>
-              </div>
+            <SchemaHorsLigne />
+          </div>
+        </section>
+
+        <section className="lp-section lp-section-blanche" id="ecrans">
+          <div className="lp-container">
+            <h2>La table saisit, les joueurs regardent</h2>
+            <div className="lp-ecrans">
+              <figure>
+                <div className="lp-shot">
+                  <Capture
+                    nom="tableau"
+                    largeur={1280}
+                    hauteur={760}
+                    largeurMobile={390}
+                    hauteurMobile={844}
+                    alt="Le tableau final d’un concours en doublettes : demi-finales et
+                      finale avec les scores, et le vainqueur annoncé en tête."
+                  />
+                </div>
+                <figcaption>À la table de marque</figcaption>
+              </figure>
+              <figure>
+                <div className="lp-shot lp-shot-nuit">
+                  <Capture
+                    nom="affichage"
+                    largeur={1200}
+                    hauteur={659}
+                    largeurMobile={390}
+                    hauteurMobile={844}
+                    alt="La page d’affichage sur fond sombre : le vainqueur, puis les
+                      tableaux du concours principal et de la consolante, en grand."
+                  />
+                </div>
+                <figcaption>Sur l’écran du club</figcaption>
+              </figure>
             </div>
           </div>
         </section>
 
-        <section className="lp-section" id="deroule">
-          <div className="lp-container">
-            <h2 data-revele>Le jour du concours</h2>
-            <ol className="lp-steps">
-              {STEPS.map((s, i) => (
-                <li key={s.title} data-revele>
-                  <span className="lp-step-num" aria-hidden>
-                    {i + 1}
-                  </span>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
-                </li>
-              ))}
-            </ol>
-
-            <figure className="lp-shot lp-shot-dark" data-revele>
-              <Capture
-                nom="affichage"
-                largeur={1200}
-                hauteur={659}
-                largeurMobile={390}
-                hauteurMobile={844}
-                alt="La page d’affichage public sur fond sombre : le vainqueur annoncé en
-                  bandeau, puis les tableaux du concours principal et de la consolante
-                  avec leurs scores, en grandes polices."
-              />
-              <figcaption>
-                L’écran d’affichage : ce que les joueurs lisent sur la télévision du
-                club pendant que la table de marque saisit.
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section className="lp-section lp-evolution" id="evolution">
-          <div className="lp-container">
-            <h2 data-revele>Ce qui bouge</h2>
-            <p className="lp-section-lead" data-revele>
-              L’application est vivante : elle se met à jour toute seule, et vous dit ce
-              qu’elle a gagné. Voici ce qui vient, et ce qui est déjà arrivé.
-            </p>
-
-            <div className="lp-evolution-grid">
-              <div className="lp-roadmap" data-revele>
-                <h3>En chantier</h3>
-                <p className="lp-roadmap-note">
-                  Sans dates : on annonce l’intention, pas un calendrier de livraison.
-                  Chaque ligne renvoie à son suivi public.
-                </p>
+        <section className="lp-section" id="usages">
+          <div className="lp-container lp-usages">
+            <div>
+              <h2>Amical ou officiel, un seul réglage</h2>
+              <p className="lp-section-lead">
+                Le mode fédéral ajoute ce qu’un concours officiel demande. Sans lui, ces
+                écrans disparaissent.
+              </p>
+            </div>
+            <div className="lp-cercles">
+              <div className="lp-cercle">
+                <h3>Concours amical</h3>
                 <ul>
-                  {ROADMAP.map((c) => (
-                    <li key={c.titre}>
-                      <span className="lp-roadmap-icone" aria-hidden>
-                        <Icone de={c.icone} />
-                      </span>
-                      <div>
-                        <strong>{c.titre}</strong>
-                        <p>{c.texte}</p>
-                        <a
-                          className="lp-roadmap-lien"
-                          href={lienIssue(c.issue)}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          Suivre le sujet #{c.issue}
-                        </a>
-                      </div>
-                    </li>
+                  {TOUJOURS.map((t) => (
+                    <li key={t}>{t}</li>
                   ))}
                 </ul>
               </div>
+              <h3>Concours officiel</h3>
+              <ul>
+                {FEDERAL.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
 
-              <div className="lp-changelog" data-revele>
-                <h3>Déjà livré</h3>
-                <p className="lp-roadmap-note">
-                  Le même journal que celui affiché dans l’application après une mise à
-                  jour — une seule source, donc rien à tenir à deux endroits.
-                </p>
-                {JOURNAL.map((entree, index) => (
-                  <details key={entree.version} open={index === 0}>
+        <section className="lp-section lp-section-blanche" id="questions">
+          <div className="lp-container lp-reponses">
+            <div>
+              <h2>Questions</h2>
+              <div className="lp-plis">
+                {FAQ.map((item) => (
+                  <details key={item.q}>
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+
+            <div id="evolution">
+              <h2>Nouveautés</h2>
+              <div className="lp-plis">
+                {/* Le journal est celui de l'application, qui en garde l'historique
+                    complet : ici, les trois dernières versions suffisent. */}
+                {JOURNAL.slice(0, 3).map((entree) => (
+                  <details key={entree.version}>
                     <summary>
-                      <span className="lp-version">Version {entree.version}</span>
-                      <small>{dateLongue(entree.date)}</small>
+                      <span>
+                        Version {entree.version}
+                        <small>{dateLongue(entree.date)}</small>
+                      </span>
                     </summary>
                     <ul>
                       {entree.items.map((item) => (
                         <li key={item.titre}>
-                          {item.icone && (
-                            <span aria-hidden>
-                              <Icone de={item.icone} />
-                            </span>
-                          )}
-                          <div>
-                            <strong>{item.titre}</strong>
-                            <p>{item.texte}</p>
-                          </div>
+                          <strong>{item.titre}</strong>
+                          <p>{item.texte}</p>
                         </li>
                       ))}
                     </ul>
                   </details>
                 ))}
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="lp-section lp-faq" id="questions">
-          <div className="lp-container">
-            <h2 data-revele>Questions</h2>
-            <div className="lp-faq-list" data-revele>
-              {FAQ.map((item) => (
-                <details key={item.q}>
-                  <summary>{item.q}</summary>
-                  <p>{item.a}</p>
-                </details>
-              ))}
+              <h3 className="lp-chantier-titre">En chantier</h3>
+              <ul className="lp-chantier">
+                {ROADMAP.map((c) => (
+                  <li key={c.titre}>
+                    <Icone de={c.icone} />
+                    <a href={lienIssue(c.issue)} target="_blank" rel="noreferrer noopener">
+                      {c.titre}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
         <section className="lp-final">
           <div className="lp-container">
-            <h2 data-revele>Essayez-la sur votre prochain concours</h2>
-            <p data-revele>
-              Un concours d’exemple s’ouvre tout de suite, sans compte et sans
-              engagement, pour s’entraîner sans risque. Vous pouvez ensuite créer le
-              vôtre au même endroit.
-            </p>
-            <div className="lp-cta lp-cta-center" data-revele>
-              <a className="btn btn-primary lp-btn-lg" href="/demo">
+            <h2>À vous de lancer</h2>
+            <div className="lp-cta">
+              <a className="btn btn-primary lp-btn-lg lp-btn-but" href="/demo">
                 Essayer la démo
               </a>
-              <a className="btn lp-btn-lg lp-btn-invert" href="/login?mode=inscription">
+              <a className="btn lp-btn-lg" href="/login?mode=inscription">
                 Créer un compte club
               </a>
             </div>
@@ -728,10 +580,8 @@ export function LandingPage() {
             <LogoTreizero />
           </span>
           <p className="lp-footer-note">
-            Application indépendante, non affiliée à la FFPJP : elle applique les
-            règles publiées du manuel de l’arbitrage et des concours, sans être
-            éditée ni validée par la fédération. Les marques et logos fédéraux
-            appartiennent à leurs titulaires.
+            Application indépendante, ni éditée ni validée par la FFPJP. Les marques et
+            logos fédéraux appartiennent à leurs titulaires.
           </p>
           <nav className="lp-footer-links" aria-label="Liens">
             <a href="/login">Se connecter</a>

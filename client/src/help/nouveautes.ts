@@ -34,6 +34,20 @@ import type { Nouveaute } from '@shared';
  */
 export const JOURNAL: Nouveaute<LucideIcon>[] = [
   {
+    version: '0.8.0',
+    date: '2026-12-24',
+    items: [
+      {
+        icone: Sparkles,
+        titre: 'L\'application prend l\'air du boulodrome',
+        texte:
+          'Chaque équipe porte sa boule numérotée, grise quand elle a perdu. Les parties du ' +
+          'tableau sont reliées entre elles, et chaque concours montre où il en est. Vos ' +
+          'boutons et vos onglets n\'ont pas changé de place.',
+      },
+    ],
+  },
+  {
     version: '0.7.0',
     date: '2026-12-24',
     items: [

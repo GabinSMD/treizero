@@ -706,7 +706,9 @@ export function TeamsTab({ concours, teams, poules }: Props) {
                     }
                   />
                 </td>
-                <td className="cell-number">{team.number}</td>
+                <td className="cell-number">
+                  <span className="dossard">{team.number}</span>
+                </td>
                 <td className="cell-joueurs">
                   {team.players.map((p, i) => (
                     <span key={i} className="player-chip">
@@ -1102,7 +1104,9 @@ function TeamEditRow({
   return (
     <tr className="row-editing">
       <td className="no-print" />
-      <td className="cell-number">{team.number}</td>
+      <td className="cell-number">
+        <span className="dossard">{team.number}</span>
+      </td>
       <td>
         {Array.from({ length: nbPlayers }, (_, i) => (
           <div key={i} className="player-inputs">

@@ -405,6 +405,32 @@ export function BracketTab({ concours, teams, matches, poules }: Props) {
   );
 }
 
+/**
+ * Les traits qui relient deux tours. Ils ne se dessinent que si le tour suivant
+ * a exactement moitié moins de parties, sans exempt, et qu'il se remplit par la
+ * position dans l'arbre. Avec un cadrage, un retirage à chaque tour ou des
+ * perdants reversés, l'ordre des cases ne dit pas qui rencontre qui : un trait
+ * mentirait.
+ */
+function filsDuTour(rounds: Match[][], r: number, replies: Set<number>): string {
+  const relies = (a: number) => {
+    const [ici, suite] = [rounds[a], rounds[a + 1]];
+    return (
+      ici !== undefined &&
+      suite !== undefined &&
+      !replies.has(a) &&
+      !replies.has(a + 1) &&
+      ici.length === 2 * suite.length &&
+      ![...ici, ...suite].some(isByeMatch) &&
+      !suite.some(
+        (m) =>
+          m.retirage || m.loserFromA || m.loserFromB || m.qualifFromA || m.qualifFromB,
+      )
+    );
+  };
+  return `${relies(r) ? ' bracket-paires' : ''}${relies(r - 1) ? ' bracket-suite' : ''}`;
+}
+
 export function BracketView({
   concours,
   stageMatches,
@@ -505,7 +531,7 @@ export function BracketView({
             );
           }
           return (
-          <div className="bracket-round" key={r}>
+          <div className={`bracket-round${filsDuTour(rounds, r, collapsedRounds)}`} key={r}>
             <h4 className="bracket-round-title">
               {!compact && rounds.length > 2 && (
                 <button
@@ -525,8 +551,8 @@ export function BracketView({
               {roundMatches
                 .filter((m) => !isByeMatch(m))
                 .map((m) => (
+                <div key={m.id} className="bracket-case">
                 <div
-                  key={m.id}
                   className={`match-box${isByeMatch(m) ? ' match-box-bye' : ''}${
                     m.done ? ' match-box-done' : ''
                   }`}
@@ -585,6 +611,7 @@ export function BracketView({
                       />
                     </div>
                   )}
+                </div>
                 </div>
               ))}
 

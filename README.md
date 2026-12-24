@@ -221,8 +221,9 @@ fonction dont il se sert.
 
 ### SaaS & hors-ligne
 - **Page vitrine** : un visiteur sans session est accueilli par une
-  présentation — ce que fait le logiciel, le hors-ligne, le déroulé d'une
-  journée, des captures réelles — et non par un formulaire de connexion.
+  présentation — une poule à jouer soi-même, les quatre gestes de la journée,
+  le hors-ligne en schéma, des captures réelles — et non par un formulaire de
+  connexion.
   Présentation et application partagent la même adresse ; une ancienne adresse
   transmet ses données à la nouvelle. Voir
   [DEPLOIEMENT.md](./docs/DEPLOIEMENT.md).

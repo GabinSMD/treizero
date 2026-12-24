@@ -138,3 +138,22 @@ pages de l'application.
 Vérifié à la requête (`curl -H Host:`) sur les deux hôtes, avec et sans
 `VITRINE_HOST`. Voir `docs/DEPLOIEMENT.md` pour les étapes DNS, `.env.production`,
 service et Caddy.
+
+## Suite : moins de texte, des schémas (2026-12-24)
+
+Demande : une page plus aérée, des schémas à la place des paragraphes, et une
+personnalité propre à la pétanque. La page passe d'environ 860 mots visibles à
+350.
+
+- **Accueil** : un terrain vu du dessus. Une mène s'y joue une fois ; trois
+  boules bleues mieux placées que la première grise font passer le marqueur de
+  10 à 13, contre 0. C'est le nom du produit. Les captures descendent plus bas.
+- **Poule à jouer** : on touche l'équipe gagnante, la suite se remplit ;
+  corriger un résultat remet en jeu ce qui en dépend. L'enchaînement est celui de
+  l'application, réécrit en quelques lignes pour ne rien enregistrer.
+- **Hors ligne** : un interrupteur « Réseau » entre deux appareils.
+- **Formes** : la boule à une strie et le but rouge du logo, sur les boutons,
+  les équipes et les qualifiés. Le terrain n'apparaît qu'en haut et en bas.
+- L'inventaire complet reste replié. « Le jour du concours » fusionne avec les
+  quatre gestes.
+- Avec « animations réduites », chaque scène montre directement son état final.

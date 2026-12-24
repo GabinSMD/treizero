@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
       icon: '/pwa-192.png',
       badge: '/pwa-192.png',
       tag: data.tag,
-      renotify: true,
+      renotify: Boolean(data.tag),
       vibrate: [140, 70, 140],
       data: { url: data.url || '/' },
     }),
@@ -24,12 +24,13 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || '/';
+  const cible = new URL(url, self.location.origin);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const client of list) {
-        if ('focus' in client) return client.focus();
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(url);
+      // Une fenêtre déjà sur cette page passe devant. Une autre n'est pas
+      // détournée : une saisie peut y être en cours.
+      const ouverte = list.find((client) => new URL(client.url).pathname === cible.pathname);
+      return ouverte ? ouverte.focus() : self.clients.openWindow(cible.href);
     }),
   );
 });

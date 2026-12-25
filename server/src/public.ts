@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { AuthContext } from './index.js';
 import type { DeclarationRow, EntityRow, RegistrationRow, ShareRow } from './db.js';
+import { concoursPublic, equipePublique } from './publicData.js';
 import {
   etatNouvellePreInscription,
   rangListeAttente,
@@ -152,8 +153,8 @@ export function registerPublicRoutes(
     );
 
     return {
-      concours: JSON.parse(concoursRow.data),
-      teams: byType('team'),
+      concours: concoursPublic(JSON.parse(concoursRow.data)),
+      teams: byType('team').map(equipePublique),
       poules: byType('poule'),
       matches: byType('match'),
       photos,

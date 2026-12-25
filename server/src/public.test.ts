@@ -28,7 +28,7 @@ async function monter() {
         payload: { players: [{ name: nom }] },
       })
     ).json() as { id: string; etat: string };
-  return { app, inscrire };
+  return { app, db, inscrire };
 }
 
 describe('routes des pré-inscriptions', () => {
@@ -84,5 +84,62 @@ describe('routes des pré-inscriptions', () => {
 
     const table = await app.inject({ method: 'GET', url: '/api/registrations?concoursId=c1' });
     assert.deepEqual((table.json() as { registrations: unknown[] }).registrations, []);
+  });
+});
+
+describe('ce que le lien public laisse sortir', () => {
+  it('n envoie ni licence, ni paiement, ni réglage interne', async () => {
+    const { app, db } = await monter();
+    const ecrire = (type: string, id: string, data: object) =>
+      db
+        .prepare(
+          `INSERT OR REPLACE INTO entities (org_id, type, id, data, updated_at, deleted, device_id, seq)
+           VALUES ('o1', ?, ?, ?, '2026-01-02', 0, 'd', 2)`,
+        )
+        .run(type, id, JSON.stringify(data));
+    ecrire('concours', 'c1', {
+      id: 'c1',
+      name: 'Doublette',
+      status: 'poules',
+      libelleTerrains: 'lettre',
+      certificatsValides: ['SECRET-certificat'],
+      note: 'SECRET-note',
+    });
+    ecrire('team', 't1', {
+      id: 't1',
+      concoursId: 'c1',
+      number: 4,
+      club: 'Club A',
+      forfait: false,
+      paid: true,
+      mise: 'paye',
+      commentaireMise: 'SECRET-cheque',
+      licencesDeposees: '2026-01-02',
+      players: [
+        { name: 'Marius', club: 'Club A', licence: 'SECRET-licence', licenceEtrangere: 'BE', comite: '038' },
+      ],
+      remplacements: [{ sortant: 'SECRET-remplacement' }],
+    });
+
+    const res = await app.inject({ method: 'GET', url: '/api/public/tok' });
+    assert.equal(res.statusCode, 200);
+    assert.ok(!res.body.includes('SECRET'), res.body);
+    const lu = res.json() as { concours: object; teams: object[] };
+    assert.deepEqual(lu.concours, {
+      id: 'c1',
+      name: 'Doublette',
+      status: 'poules',
+      libelleTerrains: 'lettre',
+    });
+    assert.deepEqual(lu.teams, [
+      {
+        id: 't1',
+        concoursId: 'c1',
+        number: 4,
+        club: 'Club A',
+        forfait: false,
+        players: [{ name: 'Marius', club: 'Club A' }],
+      },
+    ]);
   });
 });

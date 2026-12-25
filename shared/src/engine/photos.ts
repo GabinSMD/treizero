@@ -91,6 +91,13 @@ export function photoAcceptable(image: string): PhotoRefusee {
   return { ok: true };
 }
 
+/**
+ * Sur la page publique, l'image arrive par une adresse de notre serveur : la
+ * page se rafraîchit toutes les 15 secondes et ne doit pas retélécharger les
+ * photos à chaque fois.
+ */
+const ADRESSE_PUBLIQUE = /^\/api\/public\/[\w-]+\/photos\/[\w-]+(\?v=[\w%.-]*)?$/;
+
 const ORDRE = new Map(EMPLACEMENTS_PHOTO.map((e, i) => [e.id, i]));
 
 /**
@@ -99,6 +106,7 @@ const ORDRE = new Map(EMPLACEMENTS_PHOTO.map((e, i) => [e.id, i]));
  */
 function diffusable(p: PhotoConcours): boolean {
   if (!p.consentement || !p.image) return false;
+  if (ADRESSE_PUBLIQUE.test(p.image)) return true;
   return photoAcceptable(p.image).ok !== false;
 }
 

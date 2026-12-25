@@ -68,7 +68,9 @@ export function registerSyncRoutes(
     SELECT * FROM entities WHERE org_id = ? AND seq > ? ORDER BY seq LIMIT ?
   `);
 
-  app.post('/api/sync', async (req, reply) => {
+  // Au-dessus de la taille d'un envoi du client (`MAX_CARACTERES_ENVOI`), pour
+  // qu'un appareil resté sur une ancienne version puisse aussi se débloquer.
+  app.post('/api/sync', { bodyLimit: 8 * 1024 * 1024 }, async (req, reply) => {
     const auth = authenticate(req);
     if (!auth) return reply.code(401).send({ error: 'Non authentifié' });
 

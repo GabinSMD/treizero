@@ -55,7 +55,7 @@ export function registerPushRoutes(
     vapid.privateKey,
   );
 
-  const subscribeLimit = rateLimiter(30, 60_000);
+  const subscribeLimit = rateLimiter(300, 60_000);
   const selectShareByToken = db.prepare(
     'SELECT * FROM shares WHERE token = ? AND revoked = 0',
   );

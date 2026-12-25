@@ -6,6 +6,8 @@ import {
   buildTableauVide,
   creerSerieTir,
   defaultCtx,
+  corrigerDossardsEnDouble,
+  dossardsEnDouble,
   drawElimination,
   drawMainFromPoules,
   drawMeleeRonde,
@@ -436,6 +438,32 @@ async function creerEquipe(
   });
 }
 
+/** Redonne un numéro libre aux équipes qui en partagent un (avant le tirage). */
+export async function reparerDossards(concoursId: string): Promise<void> {
+  await db.transaction('rw', db.entities, async () => {
+    const concours = await getEntity('concours', concoursId);
+    if (concours?.status !== 'inscriptions') return;
+    const teams = await listByConcours('team', concoursId);
+    const parId = new Map(teams.map((t) => [t.id, t]));
+    const changements = corrigerDossardsEnDouble(teams);
+    if (changements.length === 0) return;
+    await bulkPutEntities(
+      'team',
+      changements.map((c) => ({ ...parId.get(c.id)!, number: c.number })),
+    );
+  });
+}
+
+/** Un tirage avec deux équipes au même numéro ne se rattrape plus ensuite. */
+function refuserDossardsEnDouble(concours: Concours, teams: Team[]): void {
+  if (concours.status !== 'inscriptions') return;
+  const doubles = dossardsEnDouble(teams);
+  if (doubles.length === 0) return;
+  throw new Error(
+    `Deux équipes portent le n°${doubles[0]}. Corrigez les numéros avant le tirage (message en haut de la page).`,
+  );
+}
+
 /**
  * Insère une équipe à un dossard donné (manuel §3.B.1, zone 24).
  *
@@ -712,6 +740,7 @@ export async function generatePoules(
   tourCadrage = 0,
 ): Promise<void> {
   const teams = (await listByConcours('team', concours.id)).filter((t) => !t.forfait);
+  refuserDossardsEnDouble(concours, teams);
   const draw = drawPoules(concours.id, teams, ctx(), {
     nbTerrains: concours.nbTerrains,
     sansProtection,
@@ -922,6 +951,7 @@ export async function generateTableauDirect(
   tourCadrage = 0,
 ): Promise<void> {
   const teams = (await listByConcours('team', concours.id)).filter((t) => !t.forfait);
+  refuserDossardsEnDouble(concours, teams);
   if (teams.length < 2) throw new Error('Il faut au moins 2 équipes');
   const complet = drawElimination(concours.id, 'principal', teams, ctx(), {
     sansProtection,
@@ -964,6 +994,7 @@ export async function cancelTableau(concours: Concours): Promise<void> {
  */
 export async function tirerRonde(concours: Concours): Promise<void> {
   const entrants = (await listByConcours('team', concours.id)).filter((t) => !t.forfait);
+  refuserDossardsEnDouble(concours, entrants);
   if (entrants.length < 2) throw new Error('Il faut au moins 2 inscrits');
   const matches = await listByConcours('match', concours.id);
   const round = rondesTirees(matches);
@@ -1179,6 +1210,7 @@ export async function reprendreFeuilleLocale(): Promise<string | null> {
 /** Ouvre une nouvelle série : une feuille de tir par participant. */
 export async function ajouterSerieTir(concours: Concours): Promise<void> {
   const tireurs = (await listByConcours('team', concours.id)).filter((t) => !t.forfait);
+  refuserDossardsEnDouble(concours, tireurs);
   if (tireurs.length < 1) throw new Error('Inscrivez au moins un tireur');
   const matches = await listByConcours('match', concours.id);
   const serie = seriesTirees(matches);

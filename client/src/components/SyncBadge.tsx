@@ -11,7 +11,8 @@ const LABELS: Record<string, { text: string; cls: string }> = {
   offline: { text: 'Hors ligne', cls: 'sync-offline' },
   syncing: { text: 'Synchronisation…', cls: 'sync-syncing' },
   synced: { text: 'Synchronisé', cls: 'sync-ok' },
-  error: { text: 'Erreur réseau', cls: 'sync-error' },
+  error: { text: 'Serveur injoignable', cls: 'sync-error' },
+  refus: { text: 'Envoi refusé', cls: 'sync-error' },
   protege: { text: 'En attente d\'un choix', cls: 'sync-protege' },
   auth: { text: 'Session expirée', cls: 'sync-error' },
 };
@@ -76,7 +77,11 @@ export function SyncBadge() {
       className={`sync-badge ${info.cls}`}
       data-tour="sync"
       onClick={() => void syncNow()}
-      title={`Forcer une synchronisation.${storageNote}`}
+      title={
+        status === 'refus'
+          ? 'Le serveur a refusé les dernières modifications. Elles restent sur cet appareil et repartiront toutes seules.'
+          : `Forcer une synchronisation.${storageNote}`
+      }
     >
       <span className="sync-dot" />
       {info.text}

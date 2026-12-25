@@ -2,6 +2,7 @@ import type { EntityType } from '@shared';
 import { db, getMeta, setMeta, wipeLocalData, type EntityRecord } from '../db/local';
 import { ApiError, postJson } from '../lib/api';
 import {
+  MAX_CARACTERES_ENVOI,
   ajouterEcart,
   bilanEnAttente,
   changementApplicable,
@@ -9,6 +10,7 @@ import {
   cleEntite,
   decisionChangementOrg,
   envoisAcquittes,
+  premierPaquet,
   type BilanEnAttente,
   type DonneeEcartee,
 } from '@shared';
@@ -21,6 +23,8 @@ export type SyncStatus =
   | 'syncing'
   | 'synced'
   | 'error'
+  /** Le serveur a répondu, mais n'a pas pris l'envoi : ce n'est pas le réseau. */
+  | 'refus'
   | 'auth'
   /**
    * Des données non envoyées d'un autre compte sont sur cet appareil : la
@@ -203,7 +207,12 @@ export async function syncNow(): Promise<void> {
 
     const deviceId = getDeviceId();
     for (let loop = 0; loop < 20; loop++) {
-      const dirty = await db.entities.where('dirty').equals(1).limit(800).toArray();
+      const aEnvoyer = await db.entities.where('dirty').equals(1).limit(800).toArray();
+      const dirty = premierPaquet(
+        aEnvoyer,
+        (r) => JSON.stringify(r.data ?? null).length + 200,
+        MAX_CARACTERES_ENVOI,
+      );
       const cursor = (await getMeta<number>('cursor')) ?? 0;
 
       const res = await postJson<SyncResult>('/api/sync', {
@@ -277,6 +286,8 @@ export async function syncNow(): Promise<void> {
       setStatus('auth');
     } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setStatus('offline');
+    } else if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+      setStatus('refus');
     } else {
       setStatus('error');
     }

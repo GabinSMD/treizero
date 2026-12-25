@@ -16,6 +16,8 @@ export function AppFooter() {
       <span className="app-footer-brand">
         <Marque />
       </span>
+      <a href="/confidentialite">Confidentialité</a>
+      <a href="/mentions-legales">Mentions légales</a>
       <button
         type="button"
         className="app-footer-version"

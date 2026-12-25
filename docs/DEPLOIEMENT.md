@@ -16,6 +16,7 @@ construit. Base SQLite sur disque — prévoyez un **volume persistant**.
 | Variable     | Rôle                                            |
 | ------------ | ----------------------------------------------- |
 | `JWT_SECRET` | **À fixer en production** (`openssl rand -hex 32`) — sinon un secret est généré et conservé dans `DATA_DIR`. |
+| `BREVO_API_KEY`, `EMAIL_FROM_ADDRESS`, `APP_URL` | Facultatifs, à fixer ensemble : envoient par e-mail le lien « Mot de passe oublié ». `APP_URL` est l'adresse du site (`https://…`). Sans eux, on utilise un code de secours ou un code donné par le responsable du club. |
 | `DATA_DIR`   | Dossier persistant (SQLite + secret). Ex. `/data`. |
 | `PORT`       | Port HTTP (défaut 8787).                        |
 

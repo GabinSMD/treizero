@@ -44,8 +44,9 @@ export function InstallPrompt() {
   const hiddenRoute =
     !session ||
     aAncienneAdresse() ||
-    pathname.includes('/affichage') ||
-    pathname.includes('/imprimer');
+    // Seulement sur la liste des concours : pendant un concours, sur téléphone,
+    // la bannière prenait la place des scores.
+    pathname !== '/';
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [iosHint, setIosHint] = useState(false);
   const [dismissed, setDismissed] = useState(() => {
@@ -125,9 +126,8 @@ export function InstallPrompt() {
       ) : (
         <>
           <span className="install-text">
-            Ajoutez l'app à l'écran d'accueil : appuyez sur le bouton{' '}
-            <strong>Partager</strong> de Safari, puis{' '}
-            <strong>« Sur l'écran d'accueil »</strong>.
+            Installer l'app : <strong>Partager</strong>, puis{' '}
+            <strong>Sur l'écran d'accueil</strong>.
           </span>
           <span className="install-actions">
             <button className="btn btn-ghost btn-sm" onClick={close} aria-label="Fermer">

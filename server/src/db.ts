@@ -16,6 +16,8 @@ export interface UserRow {
   name: string;
   pass_hash: string;
   created_at: string;
+  /** Dernier changement de mot de passe (secondes) : les sessions d'avant ne valent plus. */
+  pass_at: number;
 }
 
 export interface EntityRow {
@@ -140,7 +142,21 @@ export function openDb(path: string): DatabaseSync {
       created_at TEXT NOT NULL,
       PRIMARY KEY (registration_id, endpoint)
     );
+
+    -- Codes pour choisir un nouveau mot de passe. Seule l'empreinte est gardée.
+    CREATE TABLE IF NOT EXISTS password_codes (
+      hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      usage TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      expires_at TEXT
+    );
   `);
+
+  const userCols = db.prepare('PRAGMA table_info(users)').all() as { name: string }[];
+  if (!userCols.some((c) => c.name === 'pass_at')) {
+    db.exec('ALTER TABLE users ADD COLUMN pass_at INTEGER NOT NULL DEFAULT 0');
+  }
 
   // Liste d'attente (#196) : colonnes ajoutées après coup aux bases existantes.
   const regCols = (db.prepare('PRAGMA table_info(registrations)').all() as { name: string }[]).map(

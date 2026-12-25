@@ -4,10 +4,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import webpush from 'web-push';
-import type { AuthContext } from './index.js';
+import type { AuthContext } from './comptes.js';
 import type { PushSubRow, RegistrationRow, RegistrationSubRow, ShareRow } from './db.js';
 import type { NotifierPreInscription } from './listeAttente.js';
-import { rateLimiter } from './public.js';
+import { rateLimiter } from './limites.js';
 
 /** Charge (ou génère et conserve) les clés VAPID pour le Web Push. */
 function loadVapid(dataDir: string): { publicKey: string; privateKey: string } {

@@ -42,10 +42,13 @@ const b64url = (buf: Buffer): string =>
 const fromB64url = (s: string): Buffer =>
   Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
 
+/** Durée d'une session : 30 jours. */
+export const DUREE_JETON_S = 60 * 60 * 24 * 30;
+
 export function signToken(
   payload: Omit<TokenPayload, 'exp'>,
   secret: string,
-  ttlSeconds = 60 * 60 * 24 * 30,
+  ttlSeconds = DUREE_JETON_S,
 ): string {
   const header = b64url(Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
   const full: TokenPayload = { ...payload, exp: Math.floor(Date.now() / 1000) + ttlSeconds };

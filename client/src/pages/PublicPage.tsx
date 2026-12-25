@@ -547,6 +547,10 @@ function RegisterCard({ concours, token }: { concours: Concours; token: string }
           </div>
         ))}
         <input value={club} onChange={(e) => setClub(e.target.value)} placeholder="Club" />
+        <p className="hint">
+          Ces informations sont transmises à l'organisateur.{' '}
+          <a href="/confidentialite">Confidentialité</a>
+        </p>
         {error && <p className="form-error">{error}</p>}
         <button className="btn btn-primary" disabled={busy}>
           Envoyer ma pré-inscription

@@ -1,6 +1,6 @@
 {
   "name": "petanque-concours",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Gestion de concours de pétanque en SaaS avec mode hors-ligne (local-first)",
   "type": "module",

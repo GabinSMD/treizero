@@ -2,11 +2,7 @@ import type { ReactNode } from 'react';
 import { LogoTreizero } from '../components/BouleLogo';
 import { EDITEUR } from '../help/editeur';
 
-const contact = EDITEUR.contact ? (
-  <a href={`mailto:${EDITEUR.contact}`}>{EDITEUR.contact}</a>
-) : (
-  'une adresse de contact qui sera publiée ici'
-);
+const contact = <a href={`mailto:${EDITEUR.contact}`}>{EDITEUR.contact}</a>;
 
 function Page({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -28,20 +24,19 @@ function Page({ titre, children }: { titre: string; children: ReactNode }) {
 }
 
 export function MentionsLegalesPage() {
-  const { nom, hebergeur } = EDITEUR;
+  const { nom, coordonnees, hebergeur } = EDITEUR;
   return (
     <Page titre="Mentions légales">
       <h2>Éditeur du site</h2>
-      <p>{nom ?? 'Le nom de l\'éditeur sera publié ici.'}</p>
+      <p>
+        {nom}, directeur de la publication. Ses coordonnées complètes figurent sur{' '}
+        <a href={coordonnees}>gabin-simond.fr</a>.
+      </p>
       <p>Pour écrire : {contact}.</p>
       <h2>Hébergeur</h2>
-      {hebergeur ? (
-        <p>
-          {hebergeur.nom}, {hebergeur.adresse}, {hebergeur.telephone}
-        </p>
-      ) : (
-        <p>Les coordonnées de l'hébergeur seront publiées ici.</p>
-      )}
+      <p>
+        {hebergeur.nom}, {hebergeur.adresse}, {hebergeur.telephone}
+      </p>
       <h2>Fédération</h2>
       <p>
         Treizéro est une application indépendante, ni éditée ni validée par la FFPJP. Les marques

@@ -1,4 +1,5 @@
 import {
+  Camera,
   CaseUpper,
   CircleCheck,
   ClipboardList,
@@ -10,6 +11,8 @@ import {
   Trophy,
   GraduationCap,
   IdCard,
+  KeyRound,
+  Monitor,
   Moon,
   Printer,
   Sparkles,
@@ -33,6 +36,41 @@ import type { Nouveaute } from '@shared';
  * l'application, pas d'un concours en particulier.
  */
 export const JOURNAL: Nouveaute<LucideIcon>[] = [
+  {
+    version: '0.9.0',
+    date: '2026-12-25',
+    items: [
+      {
+        icone: KeyRound,
+        titre: 'Mot de passe oublié',
+        texte:
+          'Dans « Mon club », demandez un code de secours et gardez-le sur papier : il permet ' +
+          'de choisir un nouveau mot de passe. Le responsable du club peut aussi dépanner un ' +
+          'membre, ou le retirer du club.',
+      },
+      {
+        icone: Monitor,
+        titre: 'L\'écran du club défile tout seul',
+        texte:
+          'Quand toutes les poules ne tiennent pas sur la télévision, l\'affichage descend ' +
+          'lentement puis revient en haut. Un bouton arrête le défilement.',
+      },
+      {
+        icone: Camera,
+        titre: 'Les photos arrivent sur la page publique',
+        texte:
+          'Podium et bannière s\'affichent pour les joueurs qui ont le lien, si vous avez ' +
+          'confirmé l\'accord des personnes.',
+      },
+      {
+        icone: Copy,
+        titre: 'Plus de numéros en double',
+        texte:
+          'Deux appareils sans réseau pouvaient donner le même numéro à deux équipes. ' +
+          'L\'application le signale avant le tirage et le corrige d\'un clic.',
+      },
+    ],
+  },
   {
     version: '0.8.0',
     date: '2026-12-24',

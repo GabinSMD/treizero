@@ -520,6 +520,16 @@ function nextStepOf(
       pouleOutcome(p, pouleMatches.filter((m) => m.pouleId === p.id)).complete,
     );
     if (complete) {
+      // Le tableau se remplit au fil des poules : il peut être fini avant elles.
+      const principal = matches.filter((m) => m.stage === 'principal');
+      const dernier = Math.max(0, ...principal.map((m) => m.round));
+      if (winnerOf(principal.find((m) => m.round === dernier && m.position === 0))) {
+        return {
+          icon: Trophy,
+          text: 'La finale est jouée ! Clôturez le concours pour figer le palmarès.',
+          tab: 'tableau',
+        };
+      }
       return {
         icon: Flag,
         text: 'Toutes les poules sont terminées : générez le tableau final.',
@@ -562,6 +572,10 @@ const TAB_NAMES: Record<string, string> = {
   equipes: 'Équipes',
   poules: 'Poules',
   tableau: 'Tableau',
+  rondes: 'Rondes',
+  series: 'Séries',
+  terrains: 'Terrains',
+  licences: 'Licences',
   resultats: 'Résultats',
 };
 

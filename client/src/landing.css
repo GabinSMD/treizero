@@ -1218,16 +1218,19 @@ button.lp-equipe:not(:disabled):hover {
 
 .lp-chantier li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.7rem;
+  padding: 0.6rem 0;
+}
+
+.lp-chantier .ic {
+  flex: none;
+  margin-top: 0.2rem;
   color: var(--accent);
 }
 
-.lp-chantier a {
-  color: inherit;
-  font-weight: 600;
-  padding: 0.6rem 0;
-  text-underline-offset: 0.18em;
+.lp-chantier p {
+  margin: 0.2rem 0 0;
 }
 
 /* ------------------------------ Appel final ------------------------------ */

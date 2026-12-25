@@ -194,6 +194,9 @@ export function RondesTab({ concours, teams, matches }: Props) {
   for (let r = tirees - 1; r >= 0; r--) {
     rondes.push(rondeMatches.filter((m) => m.round === r).sort((a, b) => a.position - b.position));
   }
+  // La dernière ronde tirée est celle qui se joue, sauf en championnat : tout le
+  // calendrier est connu d'avance et se lit dans l'ordre.
+  if (concours.mode === 'championnat') rondes.reverse();
 
   return (
     <div className="tab-content">
@@ -280,7 +283,7 @@ export function RondesTab({ concours, teams, matches }: Props) {
       <div className="rondes-layout">
         <div className="rondes-matches">
           {rondes.map((ms, idx) => {
-            const num = tirees - idx;
+            const num = concours.mode === 'championnat' ? idx + 1 : tirees - idx;
             const complete = ms.every((m) => m.done);
             return (
               <section key={num} className="ronde-section">

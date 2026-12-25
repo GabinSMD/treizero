@@ -25,7 +25,7 @@ import { PouleAJouer } from '../components/vitrine/PouleAJouer';
 import { SchemaHorsLigne } from '../components/vitrine/SchemaHorsLigne';
 import { TerrainAccueil } from '../components/vitrine/TerrainAccueil';
 import { JOURNAL } from '../help/nouveautes';
-import { ROADMAP, lienIssue } from '../help/roadmap';
+import { ROADMAP } from '../help/roadmap';
 import '../landing.css';
 
 /**
@@ -549,9 +549,10 @@ export function LandingPage() {
                 {ROADMAP.map((c) => (
                   <li key={c.titre}>
                     <Icone de={c.icone} />
-                    <a href={lienIssue(c.issue)} target="_blank" rel="noreferrer noopener">
-                      {c.titre}
-                    </a>
+                    <div>
+                      <strong>{c.titre}</strong>
+                      <p>{c.texte}</p>
+                    </div>
                   </li>
                 ))}
               </ul>

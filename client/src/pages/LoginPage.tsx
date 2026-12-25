@@ -12,7 +12,8 @@ import {
 } from '../db/local';
 import { decisionChangementOrg } from '@shared';
 import { MotDePasseOublie } from '../components/MotDePasseOublie';
-import { markWelcomeDone } from '../components/WelcomeModal';
+import { isWelcomeDone, markWelcomeDone } from '../components/WelcomeModal';
+import { annoncerNouveautes } from '../help/nouveautesState';
 import { ouvrirDemoConcours } from '../db/actions';
 import { postJson } from '../lib/api';
 import {
@@ -361,7 +362,10 @@ export function LoginPage() {
 
   async function ouvrirDemo(): Promise<void> {
     const id = await ouvrirDemoConcours();
-    markWelcomeDone(); // la démo tient lieu d'accueil
+    // La démo tient lieu d'accueil : à un nouveau venu, le journal des versions
+    // passées n'apprend rien. Celui qui revient, lui, garde ses nouveautés.
+    if (!isWelcomeDone()) annoncerNouveautes(true);
+    markWelcomeDone();
     navigate(`/concours/${id}`, { replace: true });
   }
 }

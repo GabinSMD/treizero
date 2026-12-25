@@ -1,9 +1,10 @@
-import { Check, Maximize, Trophy } from 'lucide-react';
-import { useMemo } from 'react';
+import { ArrowDownUp, Check, Maximize, Trophy } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { Concours, Match, Poule, Team } from '@shared';
 import { pouleOutcome, classementRondes, rondesTirees, winnerOf } from '@shared';
 import { useConcours, useMatches, usePoules, useTeams } from '../db/hooks';
+import { useDefilementAuto } from '../lib/defilement';
 import { formateurTerrain, type LibelleTerrain } from '../lib/terrain';
 import { BracketView } from './tabs/BracketTab';
 import { SideLabel } from './tabs/RondesTab';
@@ -33,6 +34,11 @@ export function DisplayPage() {
   // Un seul formateur pour tout l'écran : les jeux se désignent comme le
   // concours le demande, par numéro ou par lettre peinte au sol.
   const terrain = formateurTerrain(concours ?? {});
+  // Éteint d'office pour qui a demandé moins de mouvement ; le bouton reste.
+  const [defile, setDefile] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const depasse = useDefilementAuto(defile);
 
   if (!concours) {
     return (
@@ -71,6 +77,16 @@ export function DisplayPage() {
           >
             <Maximize className="ic" aria-hidden /> Plein écran
           </button>
+          {depasse && (
+            <button
+              className="btn btn-ghost btn-sm"
+              aria-pressed={defile}
+              onClick={() => setDefile(!defile)}
+            >
+              <ArrowDownUp className="ic" aria-hidden />{' '}
+              {defile ? 'Arrêter le défilement' : 'Défiler tout seul'}
+            </button>
+          )}
           <Link className="btn btn-ghost btn-sm" to={`/concours/${concours.id}`}>
             ← Gestion
           </Link>
@@ -163,8 +179,14 @@ function DisplayRondes({
   const rondeMs = matches.filter((m) => m.stage === 'ronde');
   const tirees = rondesTirees(rondeMs);
   if (tirees === 0) return null;
+  // Un championnat a tout son calendrier dès le départ : on montre la ronde qui
+  // se joue, pas la dernière.
+  const aJouer =
+    concours.mode === 'championnat'
+      ? Math.min(...rondeMs.filter((m) => !m.done).map((m) => m.round), tirees - 1)
+      : tirees - 1;
   const current = rondeMs
-    .filter((m) => m.round === tirees - 1)
+    .filter((m) => m.round === aJouer)
     .sort((a, b) => a.position - b.position);
   const standings = classementRondes(concours, teams, rondeMs);
   const terrain = formateurTerrain(concours);
@@ -173,10 +195,12 @@ function DisplayRondes({
     <div className="display-rondes">
       <section>
         <h2 className="display-section-title">
-          Ronde {tirees}
-          {concours.nbRondes
-            ? ` / ${concours.nbRondes}`
-            : ''}
+          Ronde {aJouer + 1}
+          {concours.mode === 'championnat'
+            ? ` / ${tirees}`
+            : concours.nbRondes
+              ? ` / ${concours.nbRondes}`
+              : ''}
         </h2>
         <div className="display-poule">
           <ul>

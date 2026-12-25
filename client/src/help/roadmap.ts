@@ -18,7 +18,7 @@ export interface ChantierRoadmap {
   icone: LucideIcon;
   titre: string;
   texte: string;
-  /** Numéro d'issue, pour que la promesse soit vérifiable. */
+  /** Numéro d'issue, pour la retirer d'ici quand elle est close. */
   issue: number;
 }
 
@@ -33,8 +33,3 @@ export const ROADMAP: ChantierRoadmap[] = [
     issue: 3,
   },
 ];
-
-/** Adresse d'une issue du dépôt, pour lier une promesse à son suivi. */
-export function lienIssue(numero: number): string {
-  return `https://github.com/GabinSMD/treizero/issues/${numero}`;
-}

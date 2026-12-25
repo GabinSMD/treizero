@@ -1,7 +1,8 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomUUID } from 'node:crypto';
-import type { AuthContext } from './index.js';
+import type { AuthContext } from './comptes.js';
+import { rateLimiter } from './limites.js';
 import type { DeclarationRow, EntityRow, RegistrationRow, ShareRow } from './db.js';
 import { concoursPublic, equipePublique } from './publicData.js';
 import {
@@ -10,26 +11,12 @@ import {
   type ListeAttente,
 } from './listeAttente.js';
 
-/**
- * Limiteur de débit minimaliste en mémoire (par IP) — suffisant pour un
- * déploiement mono-instance, sans dépendance.
- */
-export function rateLimiter(max: number, windowMs: number): (key: string) => boolean {
-  const hits = new Map<string, { n: number; reset: number }>();
-  setInterval(() => {
-    const now = Date.now();
-    for (const [k, v] of hits) if (v.reset < now) hits.delete(k);
-  }, windowMs).unref?.();
-  return (key: string) => {
-    const now = Date.now();
-    const h = hits.get(key);
-    if (!h || h.reset < now) {
-      hits.set(key, { n: 1, reset: now + windowMs });
-      return true;
-    }
-    h.n += 1;
-    return h.n <= max;
-  };
+interface PhotoPubliee {
+  id: string;
+  concoursId: string;
+  emplacement: string;
+  consentement: string;
+  updatedAt: string;
 }
 
 interface PhotoPubliee {

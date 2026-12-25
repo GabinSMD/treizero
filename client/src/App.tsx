@@ -32,6 +32,7 @@ import { ChampionnatClubsPage } from './pages/ChampionnatClubsPage';
 import { FeuilleMatchPage } from './pages/FeuilleMatchPage';
 import { PrintPage } from './pages/PrintPage';
 import { PublicPage } from './pages/PublicPage';
+import { ConfidentialitePage, MentionsLegalesPage } from './pages/LegalPage';
 
 function Layout() {
   const session = useSession();
@@ -123,6 +124,8 @@ export function App() {
         {/* Lien direct de la démo, à partager : elle s'ouvre sans autre clic. */}
         <Route path="/demo" element={<LoginPage />} />
         <Route path="/p/:token" element={<PublicPage />} />
+        <Route path="/confidentialite" element={<ConfidentialitePage />} />
+        <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
         <Route
           path="/concours/:id/affichage"
           element={

@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { nextSeq } from './db.js';
 import type { EntityRow } from './db.js';
-import type { AuthContext } from './index.js';
+import type { AuthContext } from './comptes.js';
 import type { ListeAttente } from './listeAttente.js';
 
 /**

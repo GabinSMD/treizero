@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, postJson } from '../lib/api';
 import { useSession } from '../db/hooks';
 import { Modal } from './Modal';
+import { MonCompte } from './MonCompte';
 
 interface Member {
   id: string;
@@ -18,14 +19,20 @@ interface Member {
 export function ClubModal({ onClose }: { onClose: () => void }) {
   const session = useSession();
   const [members, setMembers] = useState<Member[] | null>(null);
+  const [responsable, setResponsable] = useState<string | null>(null);
+  /** Code donné à un membre qui a oublié son mot de passe. */
+  const [codeMembre, setCodeMembre] = useState<{ nom: string; code: string } | null>(null);
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    api<{ members: Member[] }>('/api/org/members')
-      .then((res) => setMembers(res.members))
+    api<{ members: Member[]; responsable: string }>('/api/org/members')
+      .then((res) => {
+        setMembers(res.members);
+        setResponsable(res.responsable);
+      })
       .catch((err) =>
         setError(err instanceof Error ? err.message : 'Serveur injoignable (hors ligne ?)'),
       );
@@ -41,6 +48,41 @@ export function ClubModal({ onClose }: { onClose: () => void }) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const surMembre = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Serveur injoignable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const donnerCode = (m: Member) =>
+    surMembre(async () => {
+      const { code } = await postJson<{ code: string }>(`/api/org/members/${m.id}/reset-code`, {});
+      setCodeMembre({ nom: m.name, code });
+    });
+
+  const retirer = (m: Member) => {
+    if (
+      !window.confirm(
+        `Retirer ${m.name} du club ? Son compte sera supprimé et ses appareils ne recevront plus ` +
+          'les concours. Les concours du club ne changent pas. Les codes d\'invitation en cours ' +
+          'seront annulés.',
+      )
+    ) {
+      return;
+    }
+    void surMembre(async () => {
+      await api(`/api/org/members/${m.id}`, { method: 'DELETE' });
+      setMembers((liste) => liste?.filter((x) => x.id !== m.id) ?? null);
+      setInvite(null);
+    });
   };
 
   const copy = async () => {
@@ -62,11 +104,42 @@ export function ClubModal({ onClose }: { onClose: () => void }) {
       <ul className="club-members">
         {(members ?? []).map((m) => (
           <li key={m.id}>
-            <strong>{m.name}</strong> <span className="hint">{m.email}</span>
+            <span>
+              <strong>{m.name}</strong> <span className="hint">{m.email}</span>
+              {m.id === responsable && <span className="hint"> · responsable</span>}
+            </span>
+            {responsable === session?.user.id && m.id !== responsable && (
+              <span className="compte-actions">
+                <button
+                  className="btn btn-ghost btn-sm"
+                  disabled={busy}
+                  onClick={() => void donnerCode(m)}
+                >
+                  Mot de passe oublié
+                </button>
+                <button
+                  className="btn btn-ghost btn-sm"
+                  disabled={busy}
+                  aria-label={`Retirer ${m.name} du club`}
+                  onClick={() => retirer(m)}
+                >
+                  Retirer
+                </button>
+              </span>
+            )}
           </li>
         ))}
         {members === null && !error && <li className="hint">Chargement…</li>}
       </ul>
+      {codeMembre && (
+        <div className="invite-code-box">
+          <code className="invite-code">{codeMembre.code}</code>
+          <p className="hint">
+            Donnez ce code à {codeMembre.nom} : sur l'écran de connexion, « Mot de passe oublié ? »
+            lui permet d'en choisir un nouveau. Valable 24 heures, une seule fois.
+          </p>
+        </div>
+      )}
 
       <h3>Inviter un co-organisateur</h3>
       {invite ? (
@@ -85,6 +158,10 @@ export function ClubModal({ onClose }: { onClose: () => void }) {
         <button className="btn btn-primary" disabled={busy} onClick={() => void generate()}>
           Générer un code d'invitation
         </button>
+      )}
+
+      {members && (
+        <MonCompte seul={members.length === 1} club={session?.org.name ?? 'le club'} />
       )}
     </Modal>
   );

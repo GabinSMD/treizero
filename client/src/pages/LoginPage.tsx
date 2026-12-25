@@ -11,6 +11,7 @@ import {
   wipeLocalData,
 } from '../db/local';
 import { decisionChangementOrg } from '@shared';
+import { MotDePasseOublie } from '../components/MotDePasseOublie';
 import { markWelcomeDone } from '../components/WelcomeModal';
 import { ouvrirDemoConcours } from '../db/actions';
 import { postJson } from '../lib/api';
@@ -24,7 +25,7 @@ import {
 import { versionCourte, versionDetaillee } from '../lib/version';
 import { syncNow } from '../sync/engine';
 
-type Mode = 'login' | 'register';
+type Mode = 'login' | 'register' | 'oubli';
 
 interface AuthResponse {
   token: string;
@@ -37,8 +38,11 @@ export function LoginPage() {
   const existing = getSession();
   const [params] = useSearchParams();
   // La vitrine amène ici avec l'intention déjà exprimée (« créer un compte »).
+  const { pathname, hash } = useLocation();
+  // Lien reçu par e-mail : « /login#code=… ».
+  const codeRecu = /^#code=([\w-]+)$/.exec(hash)?.[1] ?? '';
   const [mode, setMode] = useState<Mode>(
-    params.get('mode') === 'inscription' ? 'register' : 'login',
+    codeRecu ? 'oubli' : params.get('mode') === 'inscription' ? 'register' : 'login',
   );
   const [orgName, setOrgName] = useState('');
   const [userName, setUserName] = useState('');
@@ -46,7 +50,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   // `/login?demo=1` : ancien lien de la démo, déjà partagé.
-  const demo = useLocation().pathname === '/demo' || params.get('demo') === '1';
+  const demo = pathname === '/demo' || params.get('demo') === '1';
   const [error, setError] = useState<string | null>(
     demo && existing && !existing.guest
       ? 'Vous êtes connecté à votre compte. Pour essayer la démo sans y toucher, ouvrez ce lien dans une fenêtre de navigation privée.'
@@ -85,7 +89,6 @@ export function LoginPage() {
     setError(null);
     setBusy(true);
     try {
-      const wasGuest = getSession()?.guest === true;
       const res =
         mode === 'login'
           ? await postJson<AuthResponse>('/api/auth/login', { email, password })
@@ -96,37 +99,7 @@ export function LoginPage() {
               password,
               inviteCode: inviteCode.trim() || undefined,
             });
-      if (wasGuest) {
-        // Données créées en mode invité : proposer de les rattacher au compte.
-        if (
-          (await hasLocalConcours()) &&
-          window.confirm(
-            'Conserver les concours créés en mode invité et les rattacher à ce ' +
-              'compte ? Ils seront alors sauvegardés en ligne.',
-          )
-        ) {
-          await adoptLocalDataForNewOrg();
-        } else {
-          await wipeLocalData();
-        }
-      } else {
-        // Les données locales appartiennent à une organisation : on purge ce qui
-        // est récupérable — tout est sur le serveur de l'autre compte — et on ne
-        // touche pas au reste. Ce qui n'a jamais été envoyé n'existe que sur cet
-        // appareil : la synchronisation suspend alors et laisse le choix, plutôt
-        // que d'effacer pendant que l'écran de connexion défile.
-        const decision = decisionChangementOrg({
-          orgLocale: await getMeta<string>('orgId'),
-          orgSession: res.org.id,
-          enAttente: await compterEnAttente(),
-        });
-        if (decision.action === 'purger') {
-          await wipeLocalData();
-        }
-      }
-      setSession({ token: res.token, user: res.user, org: res.org });
-      void syncNow();
-      navigate('/', { replace: true });
+      await entrer(res);
     } catch (err) {
       const offline = typeof navigator !== 'undefined' && !navigator.onLine;
       setError(
@@ -139,6 +112,41 @@ export function LoginPage() {
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Ouvre la session reçue, sans perdre ce qui n'existe que sur cet appareil. */
+  const entrer = async (res: AuthResponse) => {
+    if (getSession()?.guest === true) {
+      // Données créées en mode invité : proposer de les rattacher au compte.
+      if (
+        (await hasLocalConcours()) &&
+        window.confirm(
+          'Conserver les concours créés en mode invité et les rattacher à ce ' +
+            'compte ? Ils seront alors sauvegardés en ligne.',
+        )
+      ) {
+        await adoptLocalDataForNewOrg();
+      } else {
+        await wipeLocalData();
+      }
+    } else {
+      // Les données locales appartiennent à une organisation : on purge ce qui
+      // est récupérable — tout est sur le serveur de l'autre compte — et on ne
+      // touche pas au reste. Ce qui n'a jamais été envoyé n'existe que sur cet
+      // appareil : la synchronisation suspend alors et laisse le choix, plutôt
+      // que d'effacer pendant que l'écran de connexion défile.
+      const decision = decisionChangementOrg({
+        orgLocale: await getMeta<string>('orgId'),
+        orgSession: res.org.id,
+        enAttente: await compterEnAttente(),
+      });
+      if (decision.action === 'purger') {
+        await wipeLocalData();
+      }
+    }
+    setSession({ token: res.token, user: res.user, org: res.org });
+    void syncNow();
+    navigate('/', { replace: true });
   };
 
   if (ouvertureInvite) {
@@ -172,91 +180,115 @@ export function LoginPage() {
           Fonctionne aussi <strong>sans connexion</strong> au boulodrome.
         </p>
 
-        <div className="login-tabs">
-          <button
-            className={mode === 'login' ? 'active' : ''}
-            onClick={() => setMode('login')}
-            type="button"
-          >
-            Connexion
-          </button>
-          <button
-            className={mode === 'register' ? 'active' : ''}
-            onClick={() => setMode('register')}
-            type="button"
-          >
-            Créer un compte club
-          </button>
-        </div>
+        {mode === 'oubli' ? (
+          <MotDePasseOublie<AuthResponse>
+            codeInitial={codeRecu}
+            onSession={entrer}
+            onRetour={() => {
+              // Le code reste dans l'adresse tant qu'on ne l'en retire pas.
+              if (codeRecu) navigate('/login', { replace: true });
+              setMode('login');
+            }}
+          />
+        ) : (
+          <>
+            <div className="login-tabs">
+              <button
+                className={mode === 'login' ? 'active' : ''}
+                onClick={() => setMode('login')}
+                type="button"
+              >
+                Connexion
+              </button>
+              <button
+                className={mode === 'register' ? 'active' : ''}
+                onClick={() => setMode('register')}
+                type="button"
+              >
+                Créer un compte club
+              </button>
+            </div>
 
-        <form onSubmit={(e) => void submit(e)}>
-          {mode === 'register' && (
-            <>
-              {!inviteCode.trim() && (
-                <label>
-                  Nom du club / de l'organisation
-                  <input
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    placeholder="La Boule Joyeuse"
-                    autoComplete="organization"
-                    required
-                    minLength={2}
-                  />
-                </label>
-              )}
-              <label>
-                Code d'invitation{' '}
-                <span className="label-hint">(facultatif — pour rejoindre un club existant)</span>
-                <input
-                  value={inviteCode}
-                  onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                  placeholder="Ex. K7MT2WQD"
-                  maxLength={20}
-                />
-              </label>
-              <label>
-                Votre nom
-                <input
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  placeholder="Prénom Nom"
-                  autoComplete="name"
-                  required
-                  minLength={2}
-                />
-              </label>
-            </>
-          )}
-          <label>
-            E-mail
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="club@example.fr"
-              autoComplete="email"
-              inputMode="email"
-              required
-            />
-          </label>
-          <label>
-            Mot de passe
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={8}
-              placeholder="8 caractères minimum"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            />
-          </label>
-          {error && <p className="form-error">{error}</p>}
-          <button className="btn btn-primary btn-block" disabled={busy}>
-            {busy ? '…' : mode === 'login' ? 'Se connecter' : 'Créer le compte'}
-          </button>
-        </form>
+            <form onSubmit={(e) => void submit(e)}>
+              {mode === 'register' && (
+                <>
+                  {!inviteCode.trim() && (
+                    <label>
+                      Nom du club / de l'organisation
+                      <input
+                        value={orgName}
+                        onChange={(e) => setOrgName(e.target.value)}
+                        placeholder="La Boule Joyeuse"
+                        autoComplete="organization"
+                        required
+                        minLength={2}
+                      />
+                    </label>
+                  )}
+                  <label>
+                    Code d'invitation{' '}
+                    <span className="label-hint">(facultatif — pour rejoindre un club existant)</span>
+                    <input
+                      value={inviteCode}
+                      onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                      placeholder="Ex. K7MT2WQD"
+                      maxLength={20}
+                    />
+                  </label>
+                  <label>
+                    Votre nom
+                    <input
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      placeholder="Prénom Nom"
+                      autoComplete="name"
+                      required
+                      minLength={2}
+                    />
+                  </label>
+          </>
+            )}
+            <label>
+              E-mail
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="club@example.fr"
+                autoComplete="email"
+                inputMode="email"
+                required
+              />
+            </label>
+            <label>
+              Mot de passe
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+                placeholder="8 caractères minimum"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              />
+            </label>
+            {error && <p className="form-error">{error}</p>}
+            <button className="btn btn-primary btn-block" disabled={busy}>
+              {busy ? '…' : mode === 'login' ? 'Se connecter' : 'Créer le compte'}
+            </button>
+            {mode === 'login' ? (
+              <button type="button" className="btn-lien login-oubli" onClick={() => setMode('oubli')}>
+                Mot de passe oublié ?
+              </button>
+            ) : (
+              <p className="login-guest-hint">
+                Votre nom et votre e-mail servent à vous connecter et à identifier les organisateurs
+                du club. <a href="/confidentialite">En savoir plus</a>
+              </p>
+            )}
+          </form>
+          </>
+        )}
 
         {existing && (
           <button

@@ -587,6 +587,8 @@ export function LandingPage() {
             <a href="/login">Se connecter</a>
             <a href="/login?mode=inscription">Créer un compte club</a>
             <a href="/demo">Essayer la démo</a>
+            <a href="/confidentialite">Confidentialité</a>
+            <a href="/mentions-legales">Mentions légales</a>
           </nav>
         </div>
       </footer>

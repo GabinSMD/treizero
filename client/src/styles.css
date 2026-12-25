@@ -3713,12 +3713,35 @@ button.team-number-fiche:focus-visible {
   gap: 0.4rem;
 }
 
+.register-player input {
+  min-width: 0;
+}
+
 .register-player input:first-child {
   flex: 2;
 }
 
 .register-player input:last-child {
   flex: 1;
+}
+
+@media (max-width: 560px) {
+  .register-player {
+    flex-direction: column;
+  }
+
+  .register-player input:first-child,
+  .register-player input:last-child {
+    flex: none;
+    width: 100%;
+  }
+}
+
+.dossards-doubles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .registrations-panel {

@@ -57,6 +57,8 @@ export * from './engine/championnatCDF';
 export * from './engine/recherche';
 export * from './engine/resultatsClub';
 export * from './engine/insertionEquipe';
+export * from './engine/dossardsEnDouble';
+export * from './engine/paquets';
 export * from './engine/rondeSupplementaire';
 export * from './engine/parcoursCatalogue';
 export * from './engine/replication';

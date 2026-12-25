@@ -61,6 +61,8 @@ export function PublicPage() {
   const { token } = useParams<{ token: string }>();
   const [data, setData] = useState<PublicData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Le lien n'existe plus. Sinon, l'échec est passager et on réessaie. */
+  const [perdu, setPerdu] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [mode, setMode] = useState<PublicMode>(
     () => (localStorage.getItem(`petanque.pubmode.${token}`) as PublicMode) || 'choose',
@@ -83,8 +85,10 @@ export function PublicPage() {
       const res = await fetch(`/api/public/${token}`);
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setPerdu(res.status === 404 || res.status === 400);
         throw new Error(body?.error ?? `Erreur ${res.status}`);
       }
+      setPerdu(false);
       const payload = (await res.json()) as PublicData;
       setData(payload);
       setError(null);
@@ -96,7 +100,10 @@ export function PublicPage() {
 
   useEffect(() => {
     void load();
-    const timer = window.setInterval(() => void load(), 15_000);
+    const timer = window.setInterval(
+      () => document.visibilityState === 'visible' && void load(),
+      15_000,
+    );
     const onVisible = () => document.visibilityState === 'visible' && void load();
     document.addEventListener('visibilitychange', onVisible);
     return () => {
@@ -113,7 +120,11 @@ export function PublicPage() {
   if (error && !data) {
     return (
       <div className="public-page">
-        <p className="empty-state">Lien invalide ou révoqué. ({error})</p>
+        <p className="empty-state">
+          {perdu
+            ? 'Ce lien n\'existe plus. Demandez le nouveau à l\'organisateur.'
+            : 'Les résultats ne se chargent pas pour l\'instant. Nouvel essai dans quelques secondes…'}
+        </p>
       </div>
     );
   }
@@ -161,7 +172,7 @@ export function PublicPage() {
           {updatedAt && (
             <span className="public-updated">
               Actualisé à {updatedAt}
-              {error ? ' (hors ligne)' : ''}
+              {error ? ' (nouvel essai en cours)' : ''}
             </span>
           )}
         </p>
@@ -277,6 +288,8 @@ function suivrePreInscription(token: string, p: PreInscriptionSuivie): void {
 interface EtatSuivi {
   etat: 'a_valider' | 'liste_attente' | 'validee' | 'close' | 'refusee';
   rang?: number;
+  /** Dossard, une fois l'équipe créée. */
+  numero?: number;
 }
 
 /**
@@ -342,7 +355,16 @@ function MesPreInscriptions({ token }: { token: string }) {
                 <span className="hint"> — en attente de validation par l'organisateur.</span>
               )}
               {e.etat === 'validee' && (
-                <span className="notify-on"> — inscription validée.</span>
+                <span className="notify-on">
+                  {' '}
+                  — inscription validée
+                  {e.numero !== undefined && (
+                    <>
+                      , vous êtes l'<strong>équipe n°{e.numero}</strong>
+                    </>
+                  )}
+                  .
+                </span>
               )}
               {e.etat === 'refusee' && (
                 <span className="hint"> — pré-inscription refusée par l'organisateur.</span>
@@ -508,7 +530,13 @@ function RegisterCard({ concours, token }: { concours: Concours; token: string }
             <input
               value={names[i] ?? ''}
               onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
-              placeholder={individual ? 'Votre nom' : `Joueur ${i + 1}`}
+              placeholder={
+                individual
+                  ? 'Votre nom'
+                  : i === 0
+                    ? 'Joueur 1'
+                    : `Joueur ${i + 1} (facultatif pour l\'instant)`
+              }
               required={i === 0}
             />
             <input

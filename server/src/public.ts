@@ -32,6 +32,14 @@ export function rateLimiter(max: number, windowMs: number): (key: string) => boo
   };
 }
 
+interface PhotoPubliee {
+  id: string;
+  concoursId: string;
+  emplacement: string;
+  consentement: string;
+  updatedAt: string;
+}
+
 /**
  * Partage public : l'organisateur crée un lien en lecture seule pour un
  * concours ; spectateurs et joueurs le consultent sans compte, avec
@@ -43,7 +51,9 @@ export function registerPublicRoutes(
   authenticate: (req: FastifyRequest) => AuthContext | null,
   listeAttente: ListeAttente,
 ): void {
-  const publicLimit = rateLimiter(120, 60_000);
+  // Tout un boulodrome peut arriver par la même adresse IP (wifi du club) : ces
+  // plafonds comptent des centaines de téléphones, pas un seul visiteur.
+  const publicLimit = rateLimiter(2000, 60_000);
 
   const selectShare = db.prepare(
     'SELECT * FROM shares WHERE org_id = ? AND concours_id = ? AND revoked = 0',
@@ -63,6 +73,27 @@ export function registerPublicRoutes(
     WHERE org_id = ? AND deleted = 0
       AND type IN ('team', 'poule', 'match')
       AND json_extract(data, '$.concoursId') = ?
+  `);
+
+  /** Photos dont l'accord est constaté, sans l'image. */
+  const selectPhotos = db.prepare(`
+    SELECT id,
+           json_extract(data, '$.concoursId') AS concoursId,
+           json_extract(data, '$.emplacement') AS emplacement,
+           json_extract(data, '$.consentement') AS consentement,
+           updated_at AS updatedAt
+    FROM entities
+    WHERE org_id = ? AND deleted = 0 AND type = 'photo'
+      AND json_extract(data, '$.concoursId') = ?
+      AND COALESCE(json_extract(data, '$.consentement'), '') <> ''
+      AND COALESCE(json_extract(data, '$.image'), '') <> ''
+  `);
+  const selectPhoto = db.prepare(`
+    SELECT json_extract(data, '$.image') AS image
+    FROM entities
+    WHERE org_id = ? AND deleted = 0 AND type = 'photo' AND id = ?
+      AND json_extract(data, '$.concoursId') = ?
+      AND COALESCE(json_extract(data, '$.consentement'), '') <> ''
   `);
 
   /** Crée (ou renvoie) le lien public d'un concours. */
@@ -148,9 +179,13 @@ export function registerPublicRoutes(
      * déjà la règle, elle est répétée ici parce qu'un client d'une autre
      * version pourrait ne pas la connaître.
      */
-    const photos = byType('photo').filter(
-      (p: { consentement?: string; image?: string }) => Boolean(p.consentement && p.image),
-    );
+    const photos = (
+      selectPhotos.all(share.org_id, share.concours_id) as unknown as PhotoPubliee[]
+    ).map((p) => ({
+      ...p,
+      // L'image a sa propre adresse : la page se rafraîchit toutes les 15 s.
+      image: `/api/public/${token}/photos/${p.id}?v=${encodeURIComponent(p.updatedAt.replace(/\W/g, ''))}`,
+    }));
 
     return {
       concours: concoursPublic(JSON.parse(concoursRow.data)),
@@ -163,11 +198,34 @@ export function registerPublicRoutes(
     };
   });
 
+  /** Image d'une photo publiée, tant que l'organisateur ne l'a pas retirée. */
+  app.get('/api/public/:token/photos/:id', async (req, reply) => {
+    if (!publicLimit(req.ip)) return reply.code(429).send({ error: 'Trop de requêtes' });
+    const { token, id } = req.params as { token: string; id: string };
+    const share = selectByToken.get(token) as unknown as ShareRow | undefined;
+    if (!share) return reply.code(404).send({ error: 'Lien inconnu ou révoqué' });
+    const row = selectPhoto.get(share.org_id, id, share.concours_id) as
+      | { image: unknown }
+      | undefined;
+    const lue =
+      typeof row?.image === 'string'
+        ? /^data:image\/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(row.image)
+        : null;
+    if (!lue) return reply.code(404).send({ error: 'Photo introuvable' });
+    const format = lue[1]!.toLowerCase();
+    return reply
+      .header('content-type', `image/${format === 'jpg' ? 'jpeg' : format}`)
+      .header('x-content-type-options', 'nosniff')
+      .header('x-robots-tag', 'noindex')
+      .header('cache-control', 'private, max-age=3600')
+      .send(Buffer.from(lue[2]!, 'base64'));
+  });
+
   /* ---------------------------------------------------------------- */
   /* Auto-déclaration des scores (auto-arbitrage)                      */
   /* ---------------------------------------------------------------- */
 
-  const declareLimit = rateLimiter(30, 60_000);
+  const declareLimit = rateLimiter(300, 60_000);
   const selectDeclarations = db.prepare(
     'SELECT * FROM declarations WHERE org_id = ? AND concours_id = ? AND applied = 0',
   );
@@ -289,7 +347,7 @@ export function registerPublicRoutes(
   /* Pré-inscriptions en ligne                                        */
   /* ---------------------------------------------------------------- */
 
-  const registerLimit = rateLimiter(20, 60_000);
+  const registerLimit = rateLimiter(100, 60_000);
   const insertRegistration = db.prepare(
     'INSERT INTO registrations (id, org_id, concours_id, players, club, created_at, etat) VALUES (?, ?, ?, ?, ?, ?, ?)',
   );
@@ -297,6 +355,11 @@ export function registerPublicRoutes(
     'SELECT * FROM registrations WHERE org_id = ? AND concours_id = ? ORDER BY created_at',
   );
   const selectRegistration = db.prepare('SELECT * FROM registrations WHERE id = ? AND org_id = ?');
+  const selectNumero = db.prepare(`
+    SELECT json_extract(data, '$.number') AS numero
+    FROM entities
+    WHERE org_id = ? AND type = 'team' AND id = ? AND deleted = 0
+  `);
 
   /**
    * Une équipe se pré-inscrit depuis le lien public (avant le concours). Si le
@@ -370,7 +433,12 @@ export function registerPublicRoutes(
     listeAttente.actualiser(share.org_id, share.concours_id);
     const pre = listeAttente.preInscriptions(share.org_id, share.concours_id);
     const etat = pre.find((p) => p.id === id)?.etat ?? row.etat;
-    return { etat, rang: rangListeAttente(pre, id) };
+    // Une fois validée, le dossard : c'est lui que le micro appellera.
+    const equipe =
+      etat === 'validee' && row.team_id
+        ? (selectNumero.get(share.org_id, row.team_id) as { numero: number } | undefined)
+        : undefined;
+    return { etat, rang: rangListeAttente(pre, id), numero: equipe?.numero };
   });
 
   /** Pré-inscriptions à valider et liste d'attente (table de marque). */
